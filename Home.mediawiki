@@ -1,0 +1,3 @@
+Welcome to the bgbtech_engine2 wiki!
+
+[[BGBScript2-1]]
