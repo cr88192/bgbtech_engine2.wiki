@@ -1,3 +1,6 @@
 Welcome to the bgbtech_engine2 wiki!
 
-[[BGBScript2-1]]
+Script VM
+* [[BGBScript2-1]]
+* [[BSVM21BC]]
+
