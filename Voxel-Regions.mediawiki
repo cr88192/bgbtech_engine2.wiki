@@ -1,0 +1,34 @@
+Regions:
+* Each region is 16x16x16 chunks.
+* Each chunk is 16x16x16 voxels (blocks)
+** Each block is 1 meter.
+* Regions are organized into a 3D grid, up to 4096x4096x256
+** Maximum theoretical world size is thus 1024km x 1024km x 64km
+* Voxel/Block Type IDs are assigned per-world, and are mapped to a name.
+** There may be up to 4096 Type IDs, each with 4 bits.
+* Chunks don't store a 3D grid of voxels directly, but instead use an index.
+** The index may be 4, 8, or 12 bits.
+** There are typically far fewer than the maximum number of unique blocks, so using an index saves space.
+
+
+=== Lighting ===
+
+Block Lighting:
+* Blocks may use 4.4 bits for block lighting (4 bit intensity, 4 bit color)
+** The color is based on normal 1-bit RGB colors, at 2 saturation levels.
+** 0-7 are high saturation colors, 8-15 are low saturation.
+** 0 means lower-intensity normalized white.
+** 15 means a high intensity denormalized white.
+** 7/8 are currently special.
+
+Area Lighting:
+* 8 bit area lighting is used.
+** Area lighting falls off slower than block lighting, and is implicitly uncolored.
+** Possible: use 6.2:
+** White (0.33, 0.34, 0.33)
+** Green/Cyan (0.15, 0.50, 0.35)
+** Blue/Magenta (0.35, 0.15, 0.50)
+** Red/Yellow (0.50, 0.35, 0.15)
+
+Note that normally light colors are kept normalized, such that (R^2+G^2+B^2)=1.
+* This helps keep intensity similar between colored and uncolored lights.
