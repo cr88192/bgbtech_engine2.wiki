@@ -10,6 +10,12 @@ Regions:
 ** The index may be 4, 8, or 12 bits.
 ** There are typically far fewer than the maximum number of unique blocks, so using an index saves space.
 
+Voxel Data:
+* 16 bits, TypeID (Low 12 bits) and Mode (High 4 bits)
+* 8 bits, attribute data (Block specific)
+* 8 bits, block lighting.
+* 8 bits, area lighting.
+
 
 === Lighting ===
 
