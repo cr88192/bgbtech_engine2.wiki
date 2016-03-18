@@ -15,16 +15,17 @@ General Front-End Compilation Process:
 * Compile Declarations
 **  This is a separate step due to the language being early bound.
 **  It would otherwise be necessary to be late-bound, or to introduce ordering issues.
+***   Both are preferably avoided wherever possible (late bound calls will be dynamically typed).
 * Compile Method Bodies
 **  Method bodies are compiled after declarations are compiled.
 **  This step produces the bytecode for the methods.
 * Prune Unreachable Contents
-** Contents which is not publicly accessible nor used by publicly accessible methods is to be pruned from the image.
-** This saves memory and processing time in the back-end.
+**  Contents which are not publicly accessible nor used by publicly accessible methods are to be pruned from the image.
+**  This saves memory and processing time in the back-end.
 * Image Serialization
-** The image is converted to a serialized representation.
-** This representation may be stored to disk, or passed directly to the backend.
-** Note that only public declarations may retain declaration names (private and protected symbols may be stripped).
+**  The image is converted to a serialized representation.
+**  This representation may be stored to disk, or passed directly to the backend.
+**  Note that only public declarations may retain declaration names (private and protected symbols may be stripped).
 
 Back-End Processing:
 * Load and parse the serialized image.
