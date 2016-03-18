@@ -1,0 +1,15 @@
+== BS2 Compilation Process ==
+
+BS2 compilation is done on a group of modules to produce an Image.
+An Image is similar in concept to an Assembly in .NET terminology.
+
+Compilation is done in parallel over all modules (Source Files, or Compilation Units in C terms).
+
+* Load and Parse Modules
+** Parsing does not depend on declaration context.
+
+* Compile Declarations
+**  This is a separate step due to the language being early bound.
+**  It would otherwise be necessary to be late-bound, or to introduce ordering issues.
+
+* Compile Function Bodies
