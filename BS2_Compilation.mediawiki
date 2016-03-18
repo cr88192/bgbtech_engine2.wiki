@@ -26,7 +26,7 @@ General Front-End Compilation Process:
 ** This representation may be stored to disk, or passed directly to the backend.
 ** Note that only public declarations may retain declaration names (private and protected symbols may be stripped).
 
-Back-End Process:
+Back-End Processing:
 * Load and parse the serialized image.
 * Bytecode is interpreted, translated into threaded code, or compiled to native code.
-** The BS2VM
+** The BS2VM will generally not use JIT, but will instead either interpret or AOT compile the bytecode.
