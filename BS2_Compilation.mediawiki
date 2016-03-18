@@ -5,11 +5,28 @@ An Image is similar in concept to an Assembly in .NET terminology.
 
 Compilation is done in parallel over all modules (Source Files, or Compilation Units in C terms).
 
-* Load and Parse Modules
-** Parsing does not depend on declaration context.
+An image definition file will identify the modules and dependencies for an image.
+* An image may depend on other images, and will be able to import public packages from this image.
+* Packages declared as private or protected may not be imported outside of a given image.
 
+General Front-End Compilation Process:
+* Load and Parse Modules
+** Parsing does not depend on declaration context (and is thus order independent).
 * Compile Declarations
 **  This is a separate step due to the language being early bound.
 **  It would otherwise be necessary to be late-bound, or to introduce ordering issues.
+* Compile Method Bodies
+**  Method bodies are compiled after declarations are compiled.
+**  This step produces the bytecode for the methods.
+* Prune Unreachable Contents
+** Contents which is not publicly accessible nor used by publicly accessible methods is to be pruned from the image.
+** This saves memory and processing time in the back-end.
+* Image Serialization
+** The image is converted to a serialized representation.
+** This representation may be stored to disk, or passed directly to the backend.
+** Note that only public declarations may retain declaration names (private and protected symbols may be stripped).
 
-* Compile Function Bodies
+Back-End Process:
+* Load and parse the serialized image.
+* Bytecode is interpreted, translated into threaded code, or compiled to native code.
+** The BS2VM
