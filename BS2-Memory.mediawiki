@@ -6,9 +6,38 @@ Local vs Global
 ** Assigning a reference to an object in a lower-numbered level will "promote" it to that level.
 ** An object is no longer considered "local" to a frame if it has been promoted, and will not be freed when the frame exits.
 * Level 0 will be considered "region global".
-** Objects at this level remain until at which point the region is destroyed.
+** Objects at this level remain until at which point the whole region is destroyed.
 * Assigning an object reference outside the region will promote it to global status.
-** Global objects will not be immediately destroyed, even if the creating region is destroyed.
+** Global objects will not be immediately destroyed, even if the original region is destroyed.
+** Effectively, the object is relocated to the global heap.
 
-This system will only apply to reference objects (class instances and arrays).
-* Structs and fixed arrays will always be destroyed when their parent frame exists.
+This system will only apply to reference objects (class instances and dynamic arrays).
+* Structs and fixed arrays will always be destroyed when their parent frame exits, and may not be transferred.
+* Objects which have been statically determined to be local will similarly be destroyed when their frame exits.
+
+Issues:
+* Costs of adding/removing objects from region-levels.
+** Current partial impl: Internally uses a linked-list strategy.
+** Adding/removing effectively involves adding/removing it in the linked list.
+* Runtime Checks
+** Storing a reference into an object slot or global may require runtime handling (similar to refcounting).
+** However, the number of checks/updates will likely be less than refcounting (can safely ignore local variables/...).
+* Promoting an object may require recursively promoting all referenced objects.
+** This is a potentially bad situation for real-time uses.
+*** There is no telling we will be able to promote all the objects within the time-slice.
+** No good/safe way to make this incremental (apart from maybe an explicit command queue).
+*** CC is main option, with the VM context effectively stalled until memory operations complete.
+*** Though, the BS2VM may be only very loosely "real-time" (forego strict time slices or maximum latency requirements).
+* Unchecked memory creation/destruction would be faster/cheaper, but has other issues.
+** This is more akin to how structs and fixed arrays will work, likely being allocated in a shared stack-like memory region.
+
+
+Possible Alternatives:
+* Have explicitly-bounded lifetimes for class instances?
+** Foo obj=new! Foo(2, 3); //?
+** 'new type'=dynamic lifetime, 'new! type'=static lifetime.
+** This overrides the implicit lifetime inference, forcing static lifetime.
+** Though, in this case, it serves the same basic purpose as using 'delete'.
+*** Foo obj=new Foo(2, 3);
+*** ...
+*** delete obj;
