@@ -1,0 +1,14 @@
+BS2 Memory Model
+
+Local vs Global
+* Local is a number of nested frames within a region.
+** Leaving a local frame will destroy any objects which remain in this frame.
+** Assigning a reference to an object in a lower-numbered level will "promote" it to that level.
+** An object is no longer considered "local" to a frame if it has been promoted, and will not be freed when the frame exits.
+* Level 0 will be considered "region global".
+** Objects at this level remain until at which point the region is destroyed.
+* Assigning an object reference outside the region will promote it to global status.
+** Global objects will not be immediately destroyed, even if the creating region is destroyed.
+
+This system will only apply to reference objects (class instances and arrays).
+* Structs and fixed arrays will always be destroyed when their parent frame exists.
