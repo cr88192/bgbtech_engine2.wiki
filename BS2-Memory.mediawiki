@@ -41,3 +41,4 @@ Possible Alternatives:
 *** Foo obj=new Foo(2, 3);
 *** ...
 *** delete obj;
+** May still be worthwhile as syntactic sugar.
