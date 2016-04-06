@@ -42,3 +42,4 @@ Possible Alternatives:
 *** ...
 *** delete obj;
 ** May still be worthwhile as syntactic sugar.
+*** More so, the object will be deleted regardless of control-flow path.
