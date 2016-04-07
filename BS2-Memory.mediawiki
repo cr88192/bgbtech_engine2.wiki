@@ -1,6 +1,13 @@
 BS2 Memory Model
 
-Local vs Global
+=== Arrays ===
+
+Arrays will be objects but may mimic C style pointers. An array may be offset or potentially cast to another type. However.
+
+
+=== Local vs Global ===
+
+Local vs Global Memory
 * Local is a number of nested frames within a region.
 ** Leaving a local frame will destroy any objects which remain in this frame.
 ** Assigning a reference to an object in a lower-numbered level will "promote" it to that level.
