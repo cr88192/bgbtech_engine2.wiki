@@ -1,10 +1,10 @@
 BSVM 2-1 Bytecode.
 
 Model:
-  Args/Locals
-  Stack
-  Lexical
-  ...
+*  Args/Locals
+*  Stack
+*  Lexical
+*  ...
   
 Like JVM, Args will be locals 1-N, with local variables following args.
 
@@ -32,36 +32,43 @@ Core Types:
   A, Address
 
 Sub-Types:
-  Int
-    byte/sbyte/ubyte
-    short/ushort
-    int/uint
-    char (16 bit, in storage)
-    char8 (8 bit)
-  Long
-    long/ulong (64 bit)
-    nlong/unlong (32 or 64 bit, non-core storage)
-  Float
-    float
-    hfloat (16-bit in storage)
-  Double
-    double
-  Address
-    object
-    array
-    pointer
-    variant
-    string
-    reference
-    ...
+*  Int
+**    byte/sbyte/ubyte
+**    short/ushort
+**    int/uint
+**    char (16 bit, in storage)
+**    char8 (8 bit)
+*  Long
+**    long/ulong (64 bit)
+**    nlong/unlong (32 or 64 bit, non-core storage)
+*  Float
+**    float
+**    hfloat (16-bit in storage)
+*  Double
+**    double
+*  Address
+**    object
+**    array
+**    pointer
+**    variant
+**    string
+**    reference
+**    ...
 
 Implementation may treat arrays and pointers as siblings, both existing nominally as an offset relative to a base object. This base object will nominally be an array.
 
-A pointer will then exist as a type of special Null-Array, which extends over the entire address space.
+A raw pointer may then exist as a type of special Null-Array, which may extend over the entire address space.
 
 Normally, the address will need to track what type it is. Addresses in this VM will generally not be raw pointers.
 
 Logical comparison of an address values will depend on the type of objects involved. Strict comparisons will compare the bit patterns.
+
+Logical relative comparisions of array values will compare the relative base offset within a single array. Comparisons between different arrays are undefined. The behavior of strict relative comparisons is undefined for arrays.
+
+
+Operations on array and pointer types will be interchangable.
+
+Variable References will exist as a disjoint type. In certain cases, a reference may be converted to a pointer, but pointer or array operations may not be used on references, nor reference operations on pointers or arrays.
 
 
 Strings will be treated as immutable character arrays. Normal strings will be either narrow (8859-1) or wide (UCS-2 / UTF-16). As a variable, char will be represented as a signed 32-bit integer, however its storage in strings or arrays will be narrower. In arrays, char will be represented as an unsigned short.
@@ -79,14 +86,14 @@ Narrower types will implicitly widen to their parent core type, with the narrowe
 
 
 Signature Characters:
-* a, sbyte
+*  a, sbyte (signed byte)
 *  b, bool (byte)
 *  c, char8
 *  d, double
 *  e, (long double)
 *  f, float
 *  g, float128
-*  h, ubyte
+*  h, ubyte (unsigned byte)
 *  i, int
 *  j, uint
 *  k, float16
@@ -105,11 +112,13 @@ Signature Characters:
 *  x, long
 *  y, ulong
 *  z, vararg (array of remaining arguments)
+*  Cs, string
 *  R*, Reference
 *  P*, Pointer
 *  Q*, Array (array reference)
 *  X(id), struct (inline value object)
 *  L(id), class or interface (object reference)
+*  U(id), extended non-core types.
 
 Function/Method signatures:
 *  (args*)ret*
@@ -117,6 +126,12 @@ Function/Method signatures:
 ** Would have the signature: "(fd)i"
 
 For X and L, the id may be either a number or a Qname. Ex: "L1234" means the class at entry 1234, whereas "Lfoo/bar/baz;" gives a QName.
+
+
+== Constant Pool ==
+
+This will be done indirectly for bytecode.
+Namely, the function or method will refer to a block-local table, which will hold indices into an image-level constant pool.
 
 
 == Instruction Set ==
@@ -171,7 +186,7 @@ Operation Type (Z)
 *	8, SByte
 *	9, UShort
 *	A, ULong
-*	B, Special Value (Const), or Void
+*	B, Special Value, or Void
 *	C-F, Resv
 
 Ix: Variable Index
@@ -179,8 +194,20 @@ Ix: Variable Index
 *  80-BF, Variable 0080-3FFF
 
 Jx: Variable Pair
-*  00-7F, I (High 3), J (Low 4)
-*  80-BF, I (High 7), J (Low 7)
+*  00-7F, I (High  3), J (Low  4)
+*  80-BF, I (High  7), J (Low  7)
+*  C0-DF, I (High 10), J (Low 11)
+
+Kx: Variable+Constant
+*  00-7F, I (High  3), C (Low  4)
+*  80-BF, I (High  5), C (Low  9)
+*  C0-DF, I (High  8), C (Low 13)
+*  E0-EF, I (High  8), C (Low 20)
+*  F0-F7, I (High  8), C (Low 27)
+*  F8-FB, I (High 10), C (Low 32)
+*  FC/FD, I (High 10), C (Low 39)
+*  FE   , I (High 12), C (Low 44)
+*  FF   , I (High 12), C (Low 52)
 
 Cx: Constant (Depends on Type)
 *  Signed Int Types, Interpreted as a sign-folded VLI
@@ -188,8 +215,21 @@ Cx: Constant (Depends on Type)
 *  Float/Double, Fx
 *  Address, VLI interpreted as constant pool index.
 *  Special Value, Interpreted as a magic number.
+**  00-7F
+**  80-BF XX
+**  C0-DF XX(x2)
+**  E0-EF XX(x3)
+**  F0-F7 XX(x4)
+**  F8-FB XX(x5)
+**  FC-FD XX(x6)
+**  FE    XX(x7)
+**  FF    XX(x8)
+
+Ci: Constant Signed Integer
+Cj: Constant Unsigned Integer
 
 Fx: Variable Length Packed Float
+* (Drop): Direct Coding:
 *  00-7F XX, S.5.9
 **    Float15 (Shave H-Float)
 *  80-BF XX XX, S.8.13
@@ -202,105 +242,119 @@ Fx: Variable Length Packed Float
 **    Shave Double
 *  FE XX XX XX XX, Float32
 *  FF XX XX XX XX XX XX XX XX, Double
+* (New) Coded the same as Kx.
+** First value encodes exponent.
+** Second value encodes fractional bits.
+** The mantissa is represented as an integer which is scaled by 2^e.
 
 Gx: Global Index
+
+Ax: Address
+* Encoded as a Signed VLI
+* The VLI encodes an offset relative to the end of the instruction.
 
 Za: Type+Count
 *  Used for arg lists, which use a basic RLE scheme.
 *  A indicates how many args use this type.
 
 Zi: Type+Local
-*  Z0-Z7: 0-7
-*  Z8-ZB: 8-1023
-*  ZC/ZD: 1024-131071
+* Consists of a VLI value with Z coded in the low 4 bits.
+* The remaining bits encode the index of the local.
 
-Zn: Type+Count
+Zn: Type+Count / Type+Index
 
+Zo: Type+Binary
+Zc: Type+Compare
 
 Zx: Type+Constant
-*  Z0-Z7: 0-7
-*  Z8-ZB: 8-1023
-*  ZC/ZD: 1024-131071
-*  ZE: Raw 32-bit Value
-*  ZF: Raw 64-bit Value
+* Consists of a VLI value with Z stuck in the 4 low bits.
+*  Likewise, the type determines the interpretation of the value.
+** Float/Double
+** Zx value encodes exponent.
+** Another VLI follows encoding the mantissa bits.
 
-Special Value:
+Zx: Z=Special Value:
 *  0, null (A)
 *  1, undefined (A)
 *  2, true (A)
 *  3, false (A)
 *  4, this (A)
 
+Zy: Type+Constant (Variant)
+* I/L/F/D/UI/UL: Interpreted as in Zx, just target type is variant.
+
+
 Instructions
-* 00, ADDI	//A B => A+B
-* 01, SUBI	//A B => A-B
-* 02, MULI	//A B => A*B
-* 03, ANDI	//A B => A&B
-* 04, ORI		//A B => A|B
-* 05, XORI	//A B => A^B
-* 06, SHLI	//A B => A<<B
-* 07, SARI	//A B => A>>B
-* 08, ADDL	//A B => A+B
-* 09, SUBL	//A B => A-B
-* 0A, MULL	//A B => A*B
-* 0B, ANDL	//A B => A&B
-* 0C, ORL		//A B => A|B
-* 0D, XORL	//A B => A^B
-* 0E, SHLL	//A B => A<<B
-* 0F, SARL	//A B => A>>B
-* 10, ADDF	//A B => A+B
-* 11, SUBF	//A B => A-B
-* 12, MULF	//A B => A*B
-* 13, DIVF	//A B => A/B
-* 14, ADDD	//A B => A+B
-* 15, SUBD	//A B => A-B
-* 16, MULD	//A B => A*B
-* 17, DIVD	//A B => A/B
+* 00, ADDI			//A B => A+B
+* 01, SUBI			//A B => A-B
+* 02, MULI			//A B => A*B
+* 03, ANDI			//A B => A&B
+* 04, ORI			//A B => A|B
+* 05, XORI			//A B => A^B
+* 06, SHLI			//A B => A<<B
+* 07, SARI			//A B => A>>B
+* 08, ADDL			//A B => A+B
+* 09, SUBL			//A B => A-B
+* 0A, MULL			//A B => A*B
+* 0B, ANDL			//A B => A&B
+* 0C, ORL			//A B => A|B
+* 0D, XORL			//A B => A^B
+* 0E, SHLL			//A B => A<<B
+* 0F, SARL			//A B => A>>B
+* 10, ADDF			//A B => A+B
+* 11, SUBF			//A B => A-B
+* 12, MULF			//A B => A*B
+* 13, DIVF			//A B => A/B
+* 14, ADDD			//A B => A+B
+* 15, SUBD			//A B => A-B
+* 16, MULD			//A B => A*B
+* 17, DIVD			//A B => A/B
 ** Perform basic arithmetic operations on a pair of stack items.
-* 18, NEGI	//A => -A
-* 19, NEGL	//A => -A
-* 1A, NEGF	//A => -A
-* 1B, NEGD	//A => -A
-* 1C, NOTI	//A => ~A
-* 1D, NOTL	//A => ~A
-* 1E, LNTI	//A => !A
-* 1F, LNTL	//A => !A
+* 18, NEGI			//A => -A
+* 19, NEGL			//A => -A
+* 1A, NEGF			//A => -A
+* 1B, NEGD			//A => -A
+* 1C, NOTI			//A => ~A
+* 1D, NOTL			//A => ~A
+* 1E, LNTI			//A => !A
+* 1F, LNTL			//A => !A
 ** Perform basic unary arithmetic ops.
 
-* 20 Ix, LDI		// => I
-* 21 Ix, LDL		// => I
-* 22 Ix, LDF		// => I
-* 23 Ix, LDD		// => I
+* 20 Ix, LDI		// => A
+* 21 Ix, LDL		// => A
+* 22 Ix, LDF		// => A
+* 23 Ix, LDD		// => A
 * 24 Ix, STI		// A =>
 * 25 Ix, STL		// A =>
 * 26 Ix, STF		// A =>
 * 27 Ix, STD		// A =>
-* 28 Ix, LDA		// => I
+* 28 Ix, LDA		// => A
 * 29 Ix, STA		// A =>
 ** Load or store a local variable to/from the top of stack.
 
 * 2A Zx, LDC		//Load Constant
 ** Load a constant encoded in Zx.
 
-* 2B Jx, MVA		//MOV I to J
-* 2C Jx, MVI		//MOV I to J
-* 2D Jx, MVL		//MOV I to J
-* 2E Jx, LVF		//MOV I to J
-* 2F Jx, MVD		//MOV I to J
-** Move a value between a pair of registers.
+* 2B Jx, MVA		//MOV J to I
+* 2C Jx, MVI		//MOV J to I
+* 2D Jx, MVL		//MOV J to I
+* 2E Jx, LVF		//MOV J to I
+* 2F Jx, MVD		//MOV J to I
+** Move a value between a pair of local variables.
 
-* 30 AA AA, JEQ		//Jump Equal ( (A==0) => )
-* 31 AA AA, JNE		//Jump Not-Equal ( (A!=0) => )
-* 32 AA AA, JLT		//Jump Less Than ( (A<0) => )
-* 33 AA AA, JGT		//Jump Greater Than ( (A>0) => )
-* 34 AA AA, JLE		//Jump Less Equal ( (A<=0) => )
-* 35 AA AA, JGE		//Jump Greater Equal ( (A>=0) => )
+* 30 Ax, JEQ		//Jump Equal ( (A==0) => )
+* 31 Ax, JNE		//Jump Not-Equal ( (A!=0) => )
+* 32 Ax, JLT		//Jump Less Than ( (A<0) => )
+* 33 Ax, JGT		//Jump Greater Than ( (A>0) => )
+* 34 Ax, JLE		//Jump Less Equal ( (A<=0) => )
+* 35 Ax, JGE		//Jump Greater Equal ( (A>=0) => )
 ** Compare the item on the top of the stack with 0 and jump accordingly.
+** The value is interpreted as an integer.
 
-* 36 ZO AA AA, JCMP	//Jump-Compare ( (A op B) =>)
+* 36 ZO Ax, JCMP	//Jump-Compare ( (A op B) =>)
 ** Compare two stack items and jump according to the operator.
 
-* 37 AA AA, JMP		//Jump
+* 37 Ax, JMP		//Jump
 ** Performs an unconditional jump.
 
 * 38, CMPI			//Compare Int
@@ -340,22 +394,22 @@ Instructions
 
 ** Load/Store Array Index, given as a signed integer.
 
-* 50 Cx, LDIXIC			//Load Index Int ( I; A => B )
-* 51 Cx, LDIXLC			//Load Index Long ( I; A => B )
-* 52 Cx, LDIXFC			//Load Index Float ( I; A => B )
-* 53 Cx, LDIXDC			//Load Index Double ( I; A => B )
-* 54 Cx, STIXIC			//Store Index Int ( I; A V => )
-* 55 Cx, STIXLC			//Store Index Long ( I; A V => )
-* 56 Cx, STIXFC			//Store Index Float ( I; A V => )
-* 57 Cx, STIXDC			//Store Index Double ( I; A V => )
-* 58 Cx, LDIXSBC			//Load Index Signed Byte ( I; A => B )
-* 59 Cx, LDIXUBC			//Load Index Unsigned Byte ( I; A => B )
-* 5A Cx, LDIXSSC			//Load Index Signed Short ( I; A => B )
-* 5B Cx, LDIXUSC			//Load Index Unsigned Short ( I; A => B )
-* 5C Cx, LDIXAC			//Load Index Address ( I; A => B )
-* 5D Cx, STIXAC			//Store Index Address ( I; A V => )
-* 5E Cx, STIXBC			//Store Index Byte ( I; A V => )
-* 5F Cx, STIXSC			//Store Index Short ( I; A V => )
+* 50 Ci, LDIXIC			//Load Index Int ( I; A => B )
+* 51 Ci, LDIXLC			//Load Index Long ( I; A => B )
+* 52 Ci, LDIXFC			//Load Index Float ( I; A => B )
+* 53 Ci, LDIXDC			//Load Index Double ( I; A => B )
+* 54 Ci, STIXIC			//Store Index Int ( I; A V => )
+* 55 Ci, STIXLC			//Store Index Long ( I; A V => )
+* 56 Ci, STIXFC			//Store Index Float ( I; A V => )
+* 57 Ci, STIXDC			//Store Index Double ( I; A V => )
+* 58 Ci, LDIXSBC			//Load Index Signed Byte ( I; A => B )
+* 59 Ci, LDIXUBC			//Load Index Unsigned Byte ( I; A => B )
+* 5A Ci, LDIXSSC			//Load Index Signed Short ( I; A => B )
+* 5B Ci, LDIXUSC			//Load Index Unsigned Short ( I; A => B )
+* 5C Ci, LDIXAC			//Load Index Address ( I; A => B )
+* 5D Ci, STIXAC			//Store Index Address ( I; A V => )
+* 5E Ci, STIXBC			//Store Index Byte ( I; A V => )
+* 5F Ci, STIXSC			//Store Index Short ( I; A V => )
 
 ** Load/Store Array Index using constant, given as a signed integer constant.
 ** Note that for many types of arrays, indices may be negative.
@@ -367,18 +421,18 @@ Instructions
 * 64 ZO Jx, BINOPLL		//Binary Operator (I op J)
 * 65 ZO Jx, CMPOPLL		//Compare Operator (I op J)
 * 66 ZO Cx, BINOPC		//Binary Operator (A op C)
-* 67 ZO Ix Cx, BINOPLC	//Binary Operator (I op C)
+* 67 ZO Kx, BINOPLC		//Binary Operator (I op C)
 * 68 ZO Cx, CMPOPC		//Compare Operator (A op C)
-* 69 ZO Ix Cx, CMPOPLC	//Compare Operator (I op C)
+* 69 ZO Kx, CMPOPLC		//Compare Operator (I op C)
 
-** Binary compare operators will perform a comparison, returning a boolean value (0=false, 1=true).
+** Compare operators will perform a comparison, returning a boolean value (0=false, 1=true).
 
-* 6A Zn, PUSH				//Push n Items (null/zero)
-* 6B Zn, POP				//Pop n Items
-* 6C Zn, SWAP				//Swap top-of-stack with Item n
-* 6D Zn, ROTL				//Rotate Left 1 position over n items.
-* 6E Zn, ROTR				//Rotate Right 1 position over n items.
-* 6F Zn, DUP				//Duplicate Top n items.
+* 6A Zn, PUSHN				//Push n Items (null/zero)
+* 6B Zn, POPN				//Pop n Items
+* 6C Zn, SWAPN				//Swap top-of-stack with Item n
+* 6D Zn, ROTLN				//Rotate Left 1 position over n items.
+* 6E Zn, ROTRN				//Rotate Right 1 position over n items.
+* 6F Zn, DUPN				//Duplicate Top n items.
 
 ** Stack operations. May work on groups of items.
 ** The items are required to be of the base type given by Z.
@@ -386,7 +440,7 @@ Instructions
 * 70 Gx, CALLG			//Call Static/Global Function
 * 71 Gx, CALLA			//Call Function Reference (Pops Func)
 * 72 Gx, CALLV			//Call Virtual Method (Pops Obj)
-* 73 Gx Ix, CALLL			//Call Local Function Reference
+* 73 Gx Ix, CALLL		//Call Local Function Reference
 
 ** These call operations use fixed argument lists. The argument list comes from the signature of the referenced global. This is either a function or a function prototype.
 
@@ -420,10 +474,10 @@ Instructions
 ** OS expects and object, and references a description of the object field.
 ** GS instead references the variable to be loaded/stored.
 
-* 80 Ix, LDRL				//Load Ref To Local
-* 81 Gx, LDROS			//Load Ref to Instance Variable, ( O => A )
-* 82 Gx, LDRGS			//Load Ref to Global Variable, ( => A )
-* 83 Ix, LDRL				//Load Ref To Lexical
+* 80 Zi, LDRL				//Load Ref To Local
+* 81 Gx, LDROS				//Load Ref to Instance Variable, ( O => A )
+* 82 Gx, LDRGS				//Load Ref to Global Variable, ( => A )
+* 83 Zi, LDRLX				//Load Ref To Lexical
 
 ** Load a reference to a variable. This reference is only valid while the variable is in scope. The reference may be accessed as a single element array of the same type as the variable.
 ** Normally, the reference will be to the base type, rather than the canonical type.
@@ -436,16 +490,16 @@ Instructions
 ** Manage lexical environment.
 ** In this VM, the lexical environment will behave as a stack of variables with relative indices.
 
-* 88 Gx, NEWOBJ			//Create object instance.
-* 89, DELOBJ				//Delete object instance.
-* 8A Zn, NEWARR			//Create array instance.
-* 8B, DELARR				//Delete array instance.
+* 88 Gx, NEWOBJ				//Create object instance.
+* 89 Zn, NEWARR				//Create array instance.
+* 8A, DELETE				//Delete object or array instance.
+* 8B, DELNGBL				//Delete if not global.
 
 * 8C, MOVOBJ				//Copy object contents ( A B => )
 * 8D, MOVARR				//Copy array contents ( A B => )
 
-* 8E, INCREF				//Increment object reference count
-* 8F, DECREF				//Decrement object reference count
+* 8E, INCREF				//Increment object reference count ( A => A )
+* 8F, DECREF				//Decrement object reference count ( A => A )
 ** Adjust reference counts.
 ** If reference counting is used, it is managed explicitly by the language.
 ** Similar applies to the handling of value types.
@@ -462,11 +516,13 @@ Instructions
 * 99, CVTD2I				//Convert Double->Int
 * 9A, CVTD2L				//Convert Double->Long
 * 9B, CVTD2F				//Convert Double->Float
+** Convert between types.
+
 * 9C, CVTSB2I				//Convert SByte->Int
 * 9D, CVTUB2I				//Convert UByte->Int
 * 9E, CVTSS2I				//Convert Short->Int
 * 9F, CVTUS2I				//Convert UShort->Int
-** Convert between types.
+** Sign or zero extend value to the wider size.
 
 * A0, POPI				//Pop Int
 * A1, POPL				//Pop Long
@@ -486,14 +542,14 @@ Instructions
 * AF, PUSHD				//Push Double 0.0
 ** Perform type-specific stack operations on a single item.
 
-* B0 Cx, ADDIC		//A B => A+C
-* B1 Cx, SUBIC		//A B => A-C
-* B2 Cx, MULIC		//A B => A*C
-* B3 Cx, ANDIC		//A B => A&C
-* B4 Cx, ORIC			//A B => A|C
-* B5 Cx, XORIC		//A B => A^C
-* B6 Cx, SHLIC		//A B => A<<C
-* B7 Cx, SARIC		//A B => A>>C
+* B0 Cj, ADDIC		//A B => A+C
+* B1 Cj, SUBIC		//A B => A-C
+* B2 Ci, MULIC		//A B => A*C
+* B3 Ci, ANDIC		//A B => A&C
+* B4 Ci, ORIC			//A B => A|C
+* B5 Ci, XORIC		//A B => A^C
+* B6 Ci, SHLIC		//A B => A<<C, A>>>(-C)
+* B7 Ci, SARIC		//A B => A>>C
 * B8 Ix, ADDIL		//A B => A+I
 * B9 Ix, SUBIL		//A B => A-I
 * BA Ix, MULIL		//A B => A*I
@@ -504,11 +560,35 @@ Instructions
 * BF Ix, SARIL		//A B => A>>I
 ** Integer arithmetic operations with between a stack item and a constant or local.
 
+* C0, HNOEX			//Non-Execute, Trace
+* C1, HNOEX1		//Non-Execute, 1 Op
+* C2, HNOEX2		//Non-Execute, 2 Ops
+* C3, HNOEX3		//Non-Execute, 3 Ops
+** These indicate that the following instructions are unreachable.
+** It is invalid for any control-flow path to target a NOEX or its ops.
+** HNOEX indicates a non-executable sequence terminated by a LABEL.
+** HNOEX1..HNOEX3 indicate 1-3 non-executable instructions.
+*** A new trace will be started following these instructions.
+
+* C4 Zc, RETC			//Return Constant
+
+* C6, UCMPI				//Unsigned Compare Int
+* C7, UCMPL				//Unsigned Compare Long
+* C8 Cx, CMPIC			//Compare Int Const
+* C9 Ix, CMPIL			//Compare Int Local
+* CA Kx, CMPILC			//Compare Int Local Const
+* CB Jx, CMPILL			//Compare Int Local Local
+
+* CC, INCI				//Increment Integer ( A => A+1 )
+* CD, DECI				//Decrement Integer ( A => A-1 )
+* CE Ix, INCIL			//Increment Integer Local ( I++; )
+* CF Ix, DECIL			//Decrement Integer Local ( I--; )
+
 * E1 00, ADDAA			//Variant Add
 * E1 01, SUBAA			//Variant Subtract
 * E1 02, MULAA			//Variant Multiply
 * E1 03, ANDAA			//Variant And
-* E1 04, ORAA				//Variant Or
+* E1 04, ORAA			//Variant Or
 * E1 05, XORAA			//Variant Xor
 * E1 06, SHLAA			//Variant Shl
 * E1 07, SARAA			//Variant Sar
@@ -518,5 +598,142 @@ Instructions
 * E1 0B, NEGAA			//Variant Negate
 * E1 0C, NOTAA			//Variant Not
 * E1 0D, LNOTAA			//Variant LNot
-
 ** Arithmetic operations on variant.
+
+* E1 0E, CMPAA			//Variant Compare
+** Compare two variant values resulting in an integer.
+
+* E1 0F Zx, LDCA		//Load Constant As Variant
+** Load Constant as Variant
+** Int/Load/Float/Double/UInt/ULong: Load variant constant.
+** Address, load as type.
+** SByte(8): Narrow String (ASCII/8859-1)
+** UByte(6): Narrow String (UTF-8)
+** Short(7): Wide String.
+
+* E1 10, CVTI2AA		//Convert Int->Variant
+* E1 11, CVTL2AA		//Convert Long->Variant
+* E1 12, CVTF2AA		//Convert Float->Variant
+* E1 13, CVTD2AA		//Convert Double->Variant
+** Convert base types to variant.
+
+* E1 14, CVTAA2I		//Convert Variant->Int
+* E1 15, CVTAA2L		//Convert Variant->Long
+* E1 16, CVTAA2F		//Convert Variant->Float
+* E1 17, CVTAA2D		//Convert Variant->Double
+** Convert variant to base types.
+** Invalid conversions will result in a value of 0.
+
+* E1 18, CVTAA2IN		//Convert Variant->Int (Strict)
+* E1 19, CVTAA2LN		//Convert Variant->Long (Strict)
+* E1 1A, CVTAA2FN		//Convert Variant->Float (Strict)
+* E1 1B, CVTAA2DN		//Convert Variant->Double (Strict)
+** Convert variant to base types (strict).
+** Invalid conversions will throw an exception.
+
+* E1 1C Kx, MVIC		//MOV C to I
+* E1 1D Kx, MVLC		//MOV C to I
+* E1 1E Kx, LVFC		//MOV C to I
+* E1 1F Kx, MVDC		//MOV C to I
+** Move a constant to a local variable.
+
+* E1 20 Gx, LDTHIS		//Load This Variable, ( => A )
+* E1 21 Gx, STTHIS		//Store This Variable ( V => )
+** Load/Store an instance variable from 'this'.
+** These ops may not be used in global functions or static methods.
+
+* E1 22 Gx, CALLTH		//Call This Method
+** Calls a virtual method from 'this'.
+
+* E1 23 Cx, DCMPIC		//Dup+Compare Int Const
+
+* E1 24 Cx Ax, DCJEQIC	//DUPI+CMPIC+JEQ
+* E1 25 Cx Ax, DCJNEIC	//DUPI+CMPIC+JNE
+* E1 26 Cx Ax, DCJLTIC	//DUPI+CMPIC+JLT
+* E1 27 Cx Ax, DCJGTIC	//DUPI+CMPIC+JGT
+* E1 28 Cx Ax, DCJLEIC	//DUPI+CMPIC+JLE
+* E1 29 Cx Ax, DCJGEIC	//DUPI+CMPIC+JGE
+** Duplicate int, compare int with a constant, and jump if condition is true.
+
+* E1 2A Cx Ax, CJEQIC	//CMPIC+JEQ
+* E1 2B Cx Ax, CJNEIC	//CMPIC+JNE
+* E1 2C Cx Ax, CJLTIC	//CMPIC+JLT
+* E1 2D Cx Ax, CJGTIC	//CMPIC+JGT
+* E1 2E Cx Ax, CJLEIC	//CMPIC+JLE
+* E1 2F Cx Ax, CJGEIC	//CMPIC+JGE
+** Compare int with a constant and jump if condition is true.
+
+* E1 30, LEARI			//Offset Array, Int ( A I => B )
+* E1 31, LEARL			//Offset Array, Long ( A I => B )
+* E1 32, LEARF			//Offset Array, Float ( A I => B )
+* E1 33, LEARD			//Offset Array, Double ( A I => B )
+* E1 34, LEARA			//Offset Array, Address ( A I => B )
+* E1 35, LEARB			//Offset Array, Byte ( A I => B )
+* E1 36, LEARS			//Offset Array, Short ( A I => B )
+* E1 37, LEAST			//Offset String ( A I => B )
+* E1 38 Ci, LEARIC		//Offset Array, Int ( I; A => B )
+* E1 39 Ci, LEARLC		//Offset Array, Long ( I; A => B )
+* E1 3A Ci, LEARFC		//Offset Array, Float ( I; A => B )
+* E1 3B Ci, LEARDC		//Offset Array, Double ( I; A => B )
+* E1 3C Ci, LEARAC		//Offset Array, Address ( I; A => B )
+* E1 3D Ci, LEARBC		//Offset Array, Byte ( I; A => B )
+* E1 3E Ci, LEARSC		//Offset Array, Short ( I; A => B )
+* E1 3F Ci, LEASTC		//Offset String ( I; A => B )
+** These are used to offset an array.
+** Result is a new array which maps to an offset version of the old array.
+** Writes to the new array are reflected in the old array.
+** Accesses are required to be within the bounds of the original array.
+
+* E1 40 Ix Gx, IFXOBJ		//Init Fixed Object (Struct)
+* E1 41 Ix Zn, IFXARR		//Init Fixed Array
+* E1 42 Ix Gx, DFXOBJ		//Delete Fixed Object (Struct)
+* E1 43 Ix Zn, DFXARR		//Delete Fixed Array
+** Init and Delete fixed objects.
+** These are used for structs and fixed arrays stored in local variables.
+** These are not used for class instances (which use NEWOBJ/DELETE).
+
+* E1 44, LBLCLNP			//Cleanup Label
+** Declare a label which indicates the start of the cleanup sequence.
+** This may implicitly do a noex-push of the return type.
+** All jumps to this label are assumed to have the return value on the stack.
+** The cleanup sequence is optional, and not present if no cleanup is needed.
+** This may only appear at most once per function block.
+** The cleanup sequence may not loop or branch.
+
+* E1 45 Zn Cx, STIXNC			//Store Index Constant ( I, J; A => )
+* E1 46 Zn Cx, DSTIXNC			//Dup Store Index Constant ( I, J; A => A )
+* E1 47, NEWDYO					//New Dynamic Object
+* E1 48 Gx, SBOS				//Bind Object Slot ( O V => )
+* E1 49 Gx, DSBOS				//Dup Bind Object Slot ( O V => O )
+* E1 4A Gx, DSTOS				//Dup Store Object Slot ( O V => )
+
+* E1 4B Ix Gx, IFXOBJA			//Init Fixed Object Argument
+** This is used to initialize incomming struct arguments.
+** This is required prior to any mutable operations on the structure.
+** This may be omitted if no mutable operations are performed.
+** Note that IFXOBJA/DFXOBJ are paired, so either both or neither are used.
+
+* E1 4C Ix, LDDRVIL				//Load Deref VarRef Int Local ( I; => V )
+* E1 4D Ix, LDDRVAL				//Load Deref VarRef Address Local
+* E1 4E Ix, STDRVIL				//Store Deref VarRef Int Local ( I; V => )
+* E1 4F Ix, STDRVAL				//Store Deref VarRef Address Local
+** Load or Store from VarRef.
+* E1 50, LDDRI					//Load Deref Array Int ( R => V )
+* E1 51, LDDRL					//Load Deref Array Long ( R => V )
+* E1 52, LDDRF					//Load Deref Array Float ( R => V )
+* E1 53, LDDRD					//Load Deref Array Double ( R => V )
+* E1 54, STDRI					//Store Deref Array Int ( V R => )
+* E1 55, STDRL					//Store Deref Array Long ( V R => )
+* E1 56, STDRF					//Store Deref Array Float ( V R => )
+* E1 57, STDRD					//Store Deref Array Double ( V R => )
+* E1 58, LDDRA					//Load Deref Array Address
+* E1 59, STDRA					//Store Deref Array Address
+* E1 5A Ix, LDDRIL				//Load Deref Array Int Local ( I; => V )
+* E1 5B Ix, STDRIL				//Store Deref Array Int Local ( I; V => )
+* E1 5C Ix, LDDRDL				//Load Deref Array Double Local
+* E1 5D Ix, STDRDL				//Store Deref Array Double Local
+* E1 5E Ix, LDDRAL				//Load Deref Array Address Local
+* E1 5F Ix, STDRAL				//Store Deref Array Address Local
+** Load/Store values from Arrays or Pointers.
+** These operations may also be used on VarRefs.
+** However, LDIX/STIX may not be used on VarRefs.
