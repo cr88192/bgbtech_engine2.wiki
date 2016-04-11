@@ -1,0 +1,10 @@
+Probably good old BTIC CTLV.
+
+Possible:
+* 00..3F TT: L=64, T=BYTE
+* 40..7F XX TT: L=4kB, T=BYTE
+** Tag meanings depend on context.
+* 8X XX TT TT, L=4kB, T=TWOCC
+* 9X XX XX XX TT TT, L=256MB, T=TWOCC
+* AX XX TT TT TT TT, L=4kB, T=FOURCC
+* BX XX XX XX TT TT TT TT, L=256MB, T=FOURCC
