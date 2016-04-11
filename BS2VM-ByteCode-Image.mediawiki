@@ -1,6 +1,6 @@
-Probably good old BTIC CTLV.
+Possibly good old BTIC CTLV.
 
-Possible:
+Also Possible:
 * 00..3F TT: L=64, T=BYTE
 * 40..7F XX TT: L=4kB, T=BYTE
 ** Tag meanings depend on context.
@@ -8,3 +8,25 @@ Possible:
 * 9X XX XX XX TT TT, L=256MB, T=TWOCC
 * AX XX TT TT TT TT, L=4kB, T=FOURCC
 * BX XX XX XX TT TT TT TT, L=256MB, T=FOURCC
+* C0..C3 XX XX XX TT(x8), L=64MB, T=EIGHTCC
+* C4..C7 XX(x7) TT(x8), L=256PB, T=EIGHTCC
+* C8..CB XX XX XX TT(x16), L=64MB, T=SIXTEENCC
+* CC..CF XX(x7) TT(x16), L=256PB, T=SIXTEENCC
+* D0..EE: Reserved
+* EF HH HH HH: Sync Marker
+** Followed by a hash of the following marker.
+
+Values:
+* Values are interpreted as MSB first.
+* A narrower tag may use a larger storage size by zero-extending it to the larger size.
+* High order 'byte' of the tag value indicates its interpretation:
+** 00: Invalid
+** 01..3F: Private, Must Understand
+** 40..5F: Public, Must Understand
+** 60..7F: Public, Optional
+** 80..BF: Private, Optional
+** C0..FF: Reserved
+* Valid Public tags may only contain bytes which lie within the 7-bit printable ASCII range (20..7F).
+* Part of the SIXTEENCC private space will be interpreted as a UUID space.
+** A UUID expressed in big-endian order may be used as an ID.
+
