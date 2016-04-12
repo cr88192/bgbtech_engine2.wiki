@@ -30,3 +30,14 @@ Values:
 * Part of the SIXTEENCC private space will be interpreted as a UUID space.
 ** A UUID expressed in big-endian order may be used as an ID.
 
+
+Top Level Tag:
+* FOURCC('BS2I')
+* FOURCC('STRS')
+** Main strings table.
+* FOURCC('GBLS')
+** Globals Table.
+* FOURCC('GIX2')
+* FOURCC('GIX3')
+* FOURCC('GIX4')
+** 16/24/32 bit offsets into globals table.
