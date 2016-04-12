@@ -74,3 +74,5 @@ Within Definitions:
 ** SVLI, Positive values map to STRS.
 * 'P': Package ID
 ** SVLI, Positive maps to GIX.
+* 'BC': Bytecode
+** Bytecode Data.
