@@ -1,8 +1,15 @@
 Possibly good old BTIC CTLV.
 
 Also Possible:
-* 00..3F TT: L=64, T=BYTE
-* 40..7F XX TT: L=16kB, T=BYTE
+* / 00..3F TT: L=64, T=BYTE
+* / 40..7F XX TT: L=16kB, T=BYTE
+* 00..1F: T=A..Z, Value=SVLI
+* 20..3F: T=a..z, Value=SVLI
+** These tags use an SVLI as the value.
+** Tag IDs range from 1..26 which are mapped to letters.
+** Tag 0 is reserved/invalid, as are tags 27..31.
+* 40..5F TT: L=32, T=BYTE
+* 60..7F XX TT: L=8kB, T=BYTE
 ** Tag meanings depend on context.
 * 8X XX TT TT, L=4kB, T=TWOCC
 * 9X XX XX XX TT TT, L=256MB, T=TWOCC
@@ -74,5 +81,5 @@ Within Definitions:
 ** SVLI, Positive values map to STRS.
 * 'P': Package ID
 ** SVLI, Positive maps to GIX.
-* 'BC': Bytecode
+* 'C'|'BC': Bytecode
 ** Bytecode Data.
