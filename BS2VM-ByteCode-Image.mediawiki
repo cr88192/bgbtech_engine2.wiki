@@ -41,3 +41,36 @@ Top Level Tag:
 * FOURCC('GIX3')
 * FOURCC('GIX4')
 ** 16/24/32 bit offsets into globals table.
+
+
+GBLS consists of a series of tags, each defining an entry in the global table. The GIX table will have a corresponding offset for each tag in this table, relative to the start of the GBLS data area.
+
+GBLS lumps:
+* TWOCC('GF')
+** Global, Static, or Package-Scope Function
+* TWOCC('GV')
+** Global, Static, or Package-Scope Variable
+* TWOCC('SF')
+** Structure-Function / Class Method.
+* TWOCC('SV')
+** Structure-Variable / Class Field.
+* TWOCC('ST')
+** Struct
+* TWOCC('CL')
+** Class
+* TWOCC('IF')
+** Interface
+* TWOCC('PK')
+** Package
+
+Within Definitions:
+* 'N': Name Symbol
+** SVLI, Positive values map to STRS.
+* 'Q': QName Symbol
+** SVLI, Positive values map to STRS.
+* 'S': Signature String
+** SVLI, Positive values map to STRS.
+* 'F': Flags String
+** SVLI, Positive values map to STRS.
+* 'P': Package ID
+** SVLI, Positive maps to GIX.
