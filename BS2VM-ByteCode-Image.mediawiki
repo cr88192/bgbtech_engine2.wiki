@@ -29,6 +29,7 @@ Values:
 * Length values are interpreted as MSB first.
 * A narrower tag may use a larger storage size by zero-extending it to the larger size.
 ** The tag is zero-extended on the right hand side.
+** Semantically, a padded tag will still behave as the narrower tag.
 * High order 'byte' of the tag value indicates its interpretation:
 ** 00: Invalid
 ** 01..3F: Private, Must Understand
@@ -82,30 +83,51 @@ GBLS lumps:
 * TWOCC('PK')
 ** Package
 
+
+=== Definitions ===
+
 Within Definitions:
-* 'N': Name Symbol
-** SVLI, Positive values map to STRS.
-* 'Q': QName Symbol
-** SVLI, Positive values map to STRS.
-* 'S': Signature String
-** SVLI, Positive values map to STRS.
+* 'A': Nargs, Function Specific
+* 'B': BArgs, Function Specific
+* 'C': Code, Function Specific
+* 'D': Stack Depth, Function Specific
+* 'E': Gives the owning class (fields/methods) or superclass (objects).
 * 'F': Flags String
 ** SVLI, Positive values map to STRS.
+* 'G': Global Indices
+* 'H':
+* 'I': Implements, Class Specific
+* 'J'..'M':
+* 'N': Name Symbol
+** SVLI, Positive values map to STRS.
+** Used for typical declarations.
+** Gives only the final part of a qualified name.
 * 'P': Package ID
 ** SVLI, Positive maps to GIX.
-* 'E': Gives the owning class (fields/methods) or superclass (objects).
+* 'Q': QName Symbol
+** SVLI, Positive values map to STRS.
+** Used for packages.
+** Gives a fully qualified name.
+* 'R':
+* 'S': Signature String
+** SVLI, Positive values map to STRS.
+* 'T'..'Z':
 
 Function Specific:
 * 'A': Argument Count (NARGS)
+** If absent, is assumed as 0.
 * 'B': Base of Arguments (BARGS)
 ** 0..BARGS-1=Locals
 ** BARGS..(BARGS+LOCALS-1)=Args
+** If absent, is assumed as 0.
 * 'C'|'BC': Bytecode
 ** Bytecode Data.
+** If absent, function lacks a body (may be an import).
+** 'B'/'D'/'G' are not encoded if 'C' is absent.
 * 'D': Total size of evaluation stack.
 * 'G': Global Indices
 ** Maps bytecode Gx values to corresponding GIX entries.
-* 'L': Total size of frame locals.
+* / 'L': Total size of frame locals.
 ** May be inferred from NARGS and BARGS.
 
 Class/Struct/Interface:
