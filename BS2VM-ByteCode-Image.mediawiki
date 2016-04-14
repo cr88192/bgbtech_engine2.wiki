@@ -1,8 +1,6 @@
-Possibly good old BTIC CTLV.
+== TLV Packaging ==
 
-Also Possible:
-* / 00..3F TT: L=64, T=BYTE
-* / 40..7F XX TT: L=16kB, T=BYTE
+TLV Packaging:
 * 00..1F: T=A..Z, 0..4, Value=SVLI
 * 20..3F: T=a..z, 5..9, Value=SVLI
 ** These tags use an SVLI as the value.
@@ -24,9 +22,13 @@ Also Possible:
 * EF HH HH HH: Sync Marker
 ** Followed by a hash of the following marker.
 
+Tags are stored with the length as the absolute length of the tag, not as the size of the payload.
+** Lengths less than the tag itself are reserved.
+
 Values:
-* Values are interpreted as MSB first.
+* Length values are interpreted as MSB first.
 * A narrower tag may use a larger storage size by zero-extending it to the larger size.
+** The tag is zero-extended on the right hand side.
 * High order 'byte' of the tag value indicates its interpretation:
 ** 00: Invalid
 ** 01..3F: Private, Must Understand
@@ -39,8 +41,14 @@ Values:
 ** A UUID expressed in big-endian order may be used as an ID.
 
 
+== Bytecode Image ==
+
 Top Level Tag:
 * FOURCC('BS2I')
+** Master tag for image.
+** Needs to contain everything within the image.
+
+Tags within toplevel:
 * FOURCC('STRS')
 ** Main strings table.
 * FOURCC('GBLS')
