@@ -3,11 +3,12 @@ Possibly good old BTIC CTLV.
 Also Possible:
 * / 00..3F TT: L=64, T=BYTE
 * / 40..7F XX TT: L=16kB, T=BYTE
-* 00..1F: T=A..Z, Value=SVLI
-* 20..3F: T=a..z, Value=SVLI
+* 00..1F: T=A..Z, 0..4, Value=SVLI
+* 20..3F: T=a..z, 5..9, Value=SVLI
 ** These tags use an SVLI as the value.
 ** Tag IDs range from 1..26 which are mapped to letters.
-** Tag 0 is reserved/invalid, as are tags 27..31.
+** Tag 0 is reserved/invalid.
+** Tags 27..31 are mapped to numbers.
 * 40..5F TT: L=32, T=BYTE
 * 60..7F XX TT: L=8kB, T=BYTE
 ** Tag meanings depend on context.
@@ -48,11 +49,14 @@ Top Level Tag:
 * FOURCC('GIX3')
 * FOURCC('GIX4')
 ** 16/24/32 bit offsets into globals table.
+** If an entry in GIX is 0, then the corresponding entry is absent.
 
 
-GBLS consists of a series of tags, each defining an entry in the global table. The GIX table will have a corresponding offset for each tag in this table, relative to the start of the GBLS data area.
+GBLS consists of a series of tags, each defining an entry in the global table. The GIX table will have a corresponding offset for each tag in this table, relative to the start of the GBLS data area. Note that there is not necessarily a 1:1 mapping between tags in GBLS and entries in GIX. Padding may exist in GBLS, and entries may be null in GIX. References to the globals table will be keyed against GIX.
 
 GBLS lumps:
+* ONECC(' ')
+** Null/Padding
 * TWOCC('GF')
 ** Global, Static, or Package-Scope Function
 * TWOCC('GV')
@@ -81,5 +85,25 @@ Within Definitions:
 ** SVLI, Positive values map to STRS.
 * 'P': Package ID
 ** SVLI, Positive maps to GIX.
+* 'E': Gives the owning class (fields/methods) or superclass (objects).
+
+Function Specific:
+* 'A': Argument Count (NARGS)
+* 'B': Base of Arguments (BARGS)
+** 0..BARGS-1=Locals
+** BARGS..(BARGS+LOCALS-1)=Args
 * 'C'|'BC': Bytecode
 ** Bytecode Data.
+* 'D': Total size of evaluation stack.
+* 'G': Global Indices
+** Maps bytecode Gx values to corresponding GIX entries.
+* 'L': Total size of frame locals.
+** May be inferred from NARGS and BARGS.
+
+Class/Struct/Interface:
+* 'G': Global Indices
+** Defines a list of fields and methods for the class or struct.
+* 'E': Extends (SVLI)
+** Gives the superclass.
+* 'I': Implements
+** Gives a list of interfaces.
