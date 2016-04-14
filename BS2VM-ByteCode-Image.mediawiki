@@ -6,10 +6,11 @@ TLV Packaging:
 ** These tags use an SVLI as the value.
 ** Tag IDs range from 1..26 which are mapped to letters.
 ** Tag 0 is reserved/invalid.
-** Tags 27..31 are mapped to numbers.
+** Tags 27..31 are mapped to digits.
 * 40..5F TT: L=32, T=BYTE
+** 41 XX XX XX TT: L=16MB, T=BYTE
 * 60..7F XX TT: L=8kB, T=BYTE
-** Tag meanings depend on context.
+** ONECC Tag meanings depend on context.
 * 8X XX TT TT, L=4kB, T=TWOCC
 * 9X XX XX XX TT TT, L=256MB, T=TWOCC
 * AX XX TT TT TT TT, L=4kB, T=FOURCC
@@ -41,6 +42,16 @@ Values:
 * Part of the SIXTEENCC private space will be interpreted as a UUID space.
 ** A UUID expressed in big-endian order may be used as an ID.
 
+Tag Scope:
+* ONECC tags will always depend on the meaning of the parent tag.
+* TWOCC tags may depend either on the parent tag or extend to the scope of the format.
+** Private tags assumed context specific.
+* FOURCC tags will generally extend to the scope of the file format.
+** Private tags are implied context-specific or format scope.
+* EIGHTCC and SIXTEENCC are intended for universal tags.
+** Private tags are implied universal.
+** EIGHTCC may contain MAC addresses as IDs.
+** SIXTEENCC may contain UUIDs.
 
 == Bytecode Image ==
 
