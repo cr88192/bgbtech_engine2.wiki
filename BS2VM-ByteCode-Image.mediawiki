@@ -8,7 +8,8 @@ TLV Packaging:
 ** Tag 0 is reserved/invalid.
 ** Tags 27..31 are mapped to digits.
 * 40..5F TT: L=32, T=BYTE
-** 41 XX XX XX TT: L=16MB, T=BYTE
+** 40 XX XX TT: L=64kB, T=BYTE
+** 41 XX XX XX XX TT: L=4GB, T=BYTE
 * 60..7F XX TT: L=8kB, T=BYTE
 ** ONECC Tag meanings depend on context.
 * 8X XX TT TT, L=4kB, T=TWOCC
