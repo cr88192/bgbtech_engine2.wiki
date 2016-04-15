@@ -107,7 +107,7 @@ Within Definitions:
 * 'F': Flags String
 ** SVLI, Positive values map to STRS.
 * 'G': Global Indices
-* 'H':
+* 'H': Initialization Value for Variables
 * 'I': Implements, Class Specific
 * 'J'..'M':
 * 'N': Name Symbol
@@ -124,6 +124,13 @@ Within Definitions:
 * 'S': Signature String
 ** SVLI, Positive values map to STRS.
 * 'T'..'Z':
+
+Variable:
+* 'H': Initialization value for variable.
+** Meaning depends on variable type.
+** Integer types, encoded as an SVLI tag holding the value.
+** Floating point types, short tag holding a value pair (and/or IEEE value, TBD).
+** Address types, SVLI tagged address constant.
 
 Function Specific:
 * 'A': Argument Count (NARGS)
