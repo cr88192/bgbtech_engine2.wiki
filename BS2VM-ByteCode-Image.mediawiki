@@ -130,7 +130,7 @@ Variable:
 ** Meaning depends on variable type.
 ** Integer types, encoded as an SVLI tag holding the value.
 ** Floating point types, short tag holding a value pair (and/or IEEE value, TBD).
-** Address types, SVLI tagged address constant.
+** Address types, Tagged constant.
 
 Function Specific:
 * 'A': Argument Count (NARGS)
@@ -156,3 +156,15 @@ Class/Struct/Interface:
 ** Gives the superclass.
 * 'I': Implements
 ** Gives a list of interfaces.
+
+
+Tagged Constant (tag=low 4 bits):
+* 0=Int
+* 1=Long
+* 2=Float
+* 3=Double
+* 4=GIX
+* 5=UInt
+* 6=STRS (UTF-8)
+* 7=STRS (UTF-16)
+* 8=STRS (ASCII)
