@@ -283,6 +283,13 @@ Zx: Z=Special Value:
 Zy: Type+Constant (Variant)
 * I/L/F/D/UI/UL: Interpreted as in Zx, just target type is variant.
 
+NACHO:
+* Not Abstract Core, High Overhead
+* These operations may either be really fast, or really slow.
+* Efficient implementation requires a considerable code-size overhead.
+* Implementing them naively requires a notable runtime overhead.
+** Baseline compilers should not use these operations.
+
 
 Instructions
 * 00, ADDI			//A B => A+B
@@ -353,6 +360,7 @@ Instructions
 
 * 36 ZO Ax, JCMP	//Jump-Compare ( (A op B) =>)
 ** Compare two stack items and jump according to the operator.
+** (NACHO).
 
 * 37 Ax, JMP		//Jump
 ** Performs an unconditional jump.
@@ -425,6 +433,7 @@ Instructions
 * 68 ZO Cx, CMPOPC		//Compare Operator (A op C)
 * 69 ZO Kx, CMPOPLC		//Compare Operator (I op C)
 
+** (NACHO).
 ** Compare operators will perform a comparison, returning a boolean value (0=false, 1=true).
 
 * 6A Zn, PUSHN				//Push n Items (null/zero)
@@ -433,6 +442,7 @@ Instructions
 * 6D Zn, ROTLN				//Rotate Left 1 position over n items.
 * 6E Zn, ROTRN				//Rotate Right 1 position over n items.
 * 6F Zn, DUPN				//Duplicate Top n items.
+** (NACHO).
 
 ** Stack operations. May work on groups of items.
 ** The items are required to be of the base type given by Z.
@@ -569,6 +579,8 @@ Instructions
 ** HNOEX indicates a non-executable sequence terminated by a LABEL.
 ** HNOEX1..HNOEX3 indicate 1-3 non-executable instructions.
 *** A new trace will be started following these instructions.
+** Only a small subset of opcodes will be allowed in NOEX blocks.
+*** Its intent is mostly to be used for stack manipulation.
 
 * C4 Zc, RETC			//Return Constant
 
@@ -597,7 +609,7 @@ Instructions
 * E1 0A, MODAA			//Variant Modulo
 * E1 0B, NEGAA			//Variant Negate
 * E1 0C, NOTAA			//Variant Not
-* E1 0D, LNOTAA			//Variant LNot
+* E1 0D, LNTAA			//Variant LNot
 ** Arithmetic operations on variant.
 
 * E1 0E, CMPAA			//Variant Compare
@@ -713,11 +725,11 @@ Instructions
 ** This may be omitted if no mutable operations are performed.
 ** Note that IFXOBJA/DFXOBJ are paired, so either both or neither are used.
 
-* E1 4C Ix, LDDRVIL				//Load Deref VarRef Int Local ( I; => V )
-* E1 4D Ix, LDDRVAL				//Load Deref VarRef Address Local
-* E1 4E Ix, STDRVIL				//Store Deref VarRef Int Local ( I; V => )
-* E1 4F Ix, STDRVAL				//Store Deref VarRef Address Local
-** Load or Store from VarRef.
+* E1 4C Zi, LDDRAL				//Load Deref Array Local
+* E1 4D Zi, LDDRVL				//Load Deref VarRef Local
+* E1 4E Zi, STDRAL				//Store Deref Array Local
+* E1 4F Zi, STDRVL				//Store Deref VarRef Local
+** Load or Store from Array or VarRef in Local.
 * E1 50, LDDRI					//Load Deref Array Int ( R => V )
 * E1 51, LDDRL					//Load Deref Array Long ( R => V )
 * E1 52, LDDRF					//Load Deref Array Float ( R => V )
@@ -726,14 +738,14 @@ Instructions
 * E1 55, STDRL					//Store Deref Array Long ( V R => )
 * E1 56, STDRF					//Store Deref Array Float ( V R => )
 * E1 57, STDRD					//Store Deref Array Double ( V R => )
-* E1 58, LDDRA					//Load Deref Array Address
-* E1 59, STDRA					//Store Deref Array Address
-* E1 5A Ix, LDDRIL				//Load Deref Array Int Local ( I; => V )
-* E1 5B Ix, STDRIL				//Store Deref Array Int Local ( I; V => )
-* E1 5C Ix, LDDRDL				//Load Deref Array Double Local
-* E1 5D Ix, STDRDL				//Store Deref Array Double Local
-* E1 5E Ix, LDDRAL				//Load Deref Array Address Local
-* E1 5F Ix, STDRAL				//Store Deref Array Address Local
+* E1 58, LDDRSB					//Load Deref Array Int ( R => V )
+* E1 59, LDDRUB					//Load Deref Array Int ( R => V )
+* E1 5A, LDDRSS					//Load Deref Array Int ( R => V )
+* E1 5B, LDDRUS					//Load Deref Array Int ( R => V )
+* E1 5C, LDDRA					//Load Deref Array Address
+* E1 5D, STDRA					//Store Deref Array Address
+* E1 5E, STDRB					//Store Deref Array Address
+* E1 5F, STDRS					//Store Deref Array Address
 ** Load/Store values from Arrays or Pointers.
 ** These operations may also be used on VarRefs.
 ** However, LDIX/STIX may not be used on VarRefs.
