@@ -1,0 +1,53 @@
+Simplistic Genetic Program ISA
+
+General:
+* Nominal 16 bit instructions
+* 16 registers
+** Registers are 32-bit (Int or Float)
+* I/O is memory mapped
+
+Registers:
+  R0-R13=GPR
+  R14=SP
+  R15=PC
+
+Binary Op:
+  0=ADDI
+  1=SUBI
+  2=MULI
+  3=ANDI
+  4=ORI
+  5=XORI
+  6=SHLI
+  7=SARI
+  8=ADDF
+  9=SUBF
+  A=MULF
+  B=DIVF
+  C=
+  D=
+  E=
+  F=
+
+Unary Op:
+  0=MOV (D, S)
+  1=NEGI
+  2=NOTI
+  3=LNOTI
+  4=RCPI
+  5=NEGF
+  6=LD (D, [S])
+  7=ST ([D], S)
+  8=RCPF
+  9=CvtI2F
+  A=CvtF2I
+
+ISA:
+* 0B DS, Binary Operator (Int/Float), D=D op S
+* 1U DS, Unary Operator (Int/Float), D=op S
+* 2I II, JMP (Rel12)
+* 3D II, MOV D, #II (Load Int, "D=(D<<8)|I;")
+* 4D II, MOV D, #II (Load Int, SX)
+* 5D II, MOV D, #II (Load Int, ZX)
+* 6I II, LABEL (I=Label ID)
+* 7I II, CALL (I=Label ID)
