@@ -7,7 +7,8 @@ General:
 * I/O is memory mapped
 
 Registers:
-  R0-R13=GPR
+  R0-R11=GPR
+  R13=SR
   R14=SP
   R15=PC
 
@@ -26,21 +27,36 @@ Binary Op:
   B=DIVF
   C=
   D=
-  E=
-  F=
+  E=CMPI (Compare Int, Updates SR)
+  F=CMPF (Compare Float, Updates SR) 
+
+Compare
+  0=EQ
+  1=NE
+  2=LT
+  3=GE
+  4=LE
+  5=GE
+  6=AL (I)
+  7=NV (I)
 
 Unary Op:
   0=MOV (D, S)
   1=NEGI
   2=NOTI
   3=LNOTI
-  4=RCPI
+  4=RCPF
   5=NEGF
-  6=LD (D, [S])
-  7=ST ([D], S)
-  8=RCPF
-  9=CvtI2F
-  A=CvtF2I
+  6=LDI (D, [S])
+  7=STI ([D], S)
+  8=CvtI2F
+  9=CvtF2I
+  A=ZXB (D=S&255)
+  B=ZXS (D=S&65535)
+  C=LDB (D, [S])
+  D=STB ([D], S)
+  E=LDS (D, [S])
+  F=STS ([D], S)
 
 ISA:
 * 0B-DS, Binary Operator (Int/Float), D=D op S
@@ -51,6 +67,12 @@ ISA:
 * 5D-II, MOV D, #II (Load Int, ZX)
 * 6I-II, LABEL (I=Label ID)
 * 7I-II, CALL (I=Label ID)
+* 8C-II, Jcc
+** Jump if SR matches condition code.
+
+Initial State
+* PC=Start of ROM
+* SP=Top of RAM
 
 Memory Map
 * 00000000..0000FFFF: Program ROM
@@ -88,3 +110,6 @@ Neuron:
 *** 9..F=(-0.1)..(-2.0)
 ** NI: Neuron ID
 *** Identifies the source neuron.
+
+Neuron RAM
+* 0: Activation
