@@ -43,11 +43,18 @@ Unary Op:
   A=CvtF2I
 
 ISA:
-* 0B DS, Binary Operator (Int/Float), D=D op S
-* 1U DS, Unary Operator (Int/Float), D=op S
-* 2I II, JMP (Rel12)
-* 3D II, MOV D, #II (Load Int, "D=(D<<8)|I;")
-* 4D II, MOV D, #II (Load Int, SX)
-* 5D II, MOV D, #II (Load Int, ZX)
-* 6I II, LABEL (I=Label ID)
-* 7I II, CALL (I=Label ID)
+* 0B-DS, Binary Operator (Int/Float), D=D op S
+* 1U-DS, Unary Operator (Int/Float), D=op S
+* 2I-II, JMP (Rel12)
+* 3D-II, MOV D, #II (Load Int, "D=(D<<8)|I;")
+* 4D-II, MOV D, #II (Load Int, SX)
+* 5D-II, MOV D, #II (Load Int, ZX)
+* 6I-II, LABEL (I=Label ID)
+* 7I-II, CALL (I=Label ID)
+
+Memory Map
+* 00000000..0000FFFF: Program ROM
+* 00010000..0001FFFF: Program RAM
+
+* 00020000..0002FFFF: Neural ROM (Grid, 64x64 x 128bit)
+* 00030000..0003FFFF: Neural RAM (Grid, 64x64 x 128bit)
