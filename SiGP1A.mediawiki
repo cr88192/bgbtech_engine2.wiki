@@ -79,7 +79,8 @@ Memory Map
 * 00010000..0001FFFF: Program RAM
 
 * 00020000..0002FFFF: Neural ROM (Grid, 64x64 x 128bit)
-* 00030000..0003FFFF: Neural RAM (Grid, 64x64 x 128bit)
+* 00030000..0003FFFF: Neural RAM
+** 00030000..00030FFF: Current Activation
 
 * 00080000..0008FFFF: Visual Frame (Y)
 * 00090000..0009FFFF: Visual Frame (U)
@@ -110,6 +111,9 @@ Neuron:
 *** 9..F=(-0.1)..(-2.0)
 ** NI: Neuron ID
 *** Identifies the source neuron.
+* Byte 0: High 4=Bias, Low 4=Gain
+** Gain scales the weighted results, and Bias is added to the result.
+** Result is clamped to byte range.
 
 Neuron RAM
 * 0: Activation
