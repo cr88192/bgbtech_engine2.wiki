@@ -58,3 +58,8 @@ Memory Map
 
 * 00020000..0002FFFF: Neural ROM (Grid, 64x64 x 128bit)
 * 00030000..0003FFFF: Neural RAM (Grid, 64x64 x 128bit)
+
+* 00080000..0008FFFF: Visual Frame (Y)
+* 00090000..0009FFFF: Visual Frame (U)
+* 000A0000..000AFFFF: Visual Frame (V)
+* 000B0000..000BFFFF: Visual Frame (Z)
