@@ -63,3 +63,26 @@ Memory Map
 * 00090000..0009FFFF: Visual Frame (U)
 * 000A0000..000AFFFF: Visual Frame (V)
 * 000B0000..000BFFFF: Visual Frame (Z)
+** Visual Frame Planar YUV, Distance
+** Image is 320x200
+
+* 000C0000..000CFFFF: Delta Visual Frame (Y)
+* 000D0000..000DFFFF: Delta Visual Frame (U)
+* 000E0000..000EFFFF: Delta Visual Frame (V)
+* 000F0000..000FFFFF: Delta Visual Frame (Z)
+** Visual Frame Delta
+** Stored as difference from the last frame.
+
+
+Neuron:
+* Each Neuron has 7 inputs.
+** W: 4 bits
+*** 0=0
+*** 0.1
+*** 2=0.3
+*** 3=0.5
+*** 4=0.707
+*** 5=1.0
+*** 6=1.414
+*** 7=2.0
+** NI: Neuron ID
