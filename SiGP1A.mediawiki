@@ -111,7 +111,19 @@ Neuron:
 *** 9..F=(-0.1)..(-2.0)
 ** NI: Neuron ID
 *** Identifies the source neuron.
-* Byte 0: High 4=Bias, Low 4=Gain
+* Byte 0: b0..3 Neuron Type
+** 0=Weighted inputs from Neural RAM
+** 8=Input VFY
+** 9=Input VFU
+** A=Input VFV
+** B=Input VFZ
+** C=Input DVFY
+** D=Input DVFU
+** E=Input DVFV
+** F=Input DVFZ
+** Pixels are on a 4x4 grid
+
+* Byte 1: High 4=Bias, Low 4=Gain
 ** Gain scales the weighted results, and Bias is added to the result.
 ** Result is clamped to byte range.
 
