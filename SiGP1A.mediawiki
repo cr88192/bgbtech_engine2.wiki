@@ -75,14 +75,16 @@ Memory Map
 
 
 Neuron:
-* Each Neuron has 7 inputs.
+* Each Neuron has 7 inputs (Bytes: 2..F).
 ** W: 4 bits
 *** 0=0
-*** 0.1
+*** 1=0.1
 *** 2=0.3
 *** 3=0.5
-*** 4=0.707
+*** 4=0.7
 *** 5=1.0
-*** 6=1.414
+*** 6=1.5
 *** 7=2.0
+*** 9..F=(-0.1)..(-2.0)
 ** NI: Neuron ID
+*** Identifies the source neuron.
