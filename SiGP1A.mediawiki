@@ -41,26 +41,26 @@ Compare
   7=NV (I)
 
 Unary Op:
-  0=MOV (D, S)
+  0=MOV (R, S)
   1=NEGI
   2=NOTI
   3=LNOTI
   4=RCPF
   5=NEGF
-  6=LDI (D, [S])
-  7=STI ([D], S)
+  6=LDI (R, [S])
+  7=STI ([R], S)
   8=CvtI2F
   9=CvtF2I
-  A=ZXB (D=S&255)
-  B=ZXS (D=S&65535)
-  C=LDB (D, [S])
-  D=STB ([D], S)
-  E=LDS (D, [S])
-  F=STS ([D], S)
+  A=ZXB (R=S&255)
+  B=ZXS (R=S&65535)
+  C=LDB (R, [S])
+  D=STB ([R], S)
+  E=LDS (R, [S])
+  F=STS ([R], S)
 
 ISA:
-* 0B-DS, Binary Operator (Int/Float), D=D op S
-* 1U-DS, Unary Operator (Int/Float), D=op S
+* 0B-RS, Binary Operator (Int/Float), R=R op S
+* 1U-RS, Unary Operator (Int/Float), R=op S
 * 2I-II, JMP (Rel12)
 * 3R-II, MOV R, #II (Load Int, "R=(R<<8)|I;")
 * 4R-II, MOV R, #II (Load Int, SX)
