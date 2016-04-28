@@ -25,12 +25,12 @@ Binary Op:
   9=SUBF
   A=MULF
   B=DIVF
-  C=
-  D=
+  C=DIVI
+  D=SHRI
   E=CMPI (Compare Int, Updates SR)
   F=CMPF (Compare Float, Updates SR) 
 
-Compare
+Jump Condition (J)
   0=EQ
   1=NE
   2=LT
@@ -67,16 +67,23 @@ ISA:
 * 5R-II, MOV R, #II (Load Int, ZX)
 * 6I-II, LABEL (I=Label ID)
 * 7I-II, CALL (I=Label ID)
-* 8C-II, Jcc
+* 8J-II, Jcc
 ** Jump if SR matches condition code.
+
+* FC-RV, Load Impulse
+* FD-VS, Store Impulse
+** Copies register to impulse, Clamping to range.
 
 * FF-0R, Push R
 * FF-1R, Pop R
 ** FF-1F, RET
 
 Initial State
+* R0-R11=0
 * PC=Start of ROM
 * SP=Top of RAM
+* Program RAM=0
+* Neural RAM=128
 
 Memory Map
 * 00000000..0000FFFF: Program ROM
@@ -139,13 +146,9 @@ Neuron:
 
 Impulse Registers
 * Neurons 4080-4095 Will map to a set of 16 impulse registers.
-* IR0=Move Left
-* IR1=Move Right
-* IR2=Move Forwards
-* IR3=Move Backwards
-* IR4=Turn Left
-* IR5=Turn Right
-* IR6=Look Up
-* IR7=Look Down
-* IR8=Jump
-* IR9=Fire
+* IR0=Move Left/Right (0=Left, 255=Right)
+* IR1=Move Forwards/Backwards (0=BW, 255=FW)
+* IR2=Turn Left/Right (0=Left, 255=Right)
+* IR3=Look Up/Down (0=Down, 255=Up)
+* IR4=Jump
+* IR5=Fire
