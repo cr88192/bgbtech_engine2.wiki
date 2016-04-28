@@ -62,13 +62,17 @@ ISA:
 * 0B-DS, Binary Operator (Int/Float), D=D op S
 * 1U-DS, Unary Operator (Int/Float), D=op S
 * 2I-II, JMP (Rel12)
-* 3D-II, MOV D, #II (Load Int, "D=(D<<8)|I;")
-* 4D-II, MOV D, #II (Load Int, SX)
-* 5D-II, MOV D, #II (Load Int, ZX)
+* 3R-II, MOV R, #II (Load Int, "R=(R<<8)|I;")
+* 4R-II, MOV R, #II (Load Int, SX)
+* 5R-II, MOV R, #II (Load Int, ZX)
 * 6I-II, LABEL (I=Label ID)
 * 7I-II, CALL (I=Label ID)
 * 8C-II, Jcc
 ** Jump if SR matches condition code.
+
+* FF-0R, Push R
+* FF-1R, Pop R
+** FF-1F, RET
 
 Initial State
 * PC=Start of ROM
@@ -81,6 +85,7 @@ Memory Map
 * 00020000..0002FFFF: Neural ROM (Grid, 64x64 x 128bit)
 * 00030000..0003FFFF: Neural RAM
 ** 00030000..00030FFF: Current Activation
+** 00031000..00031FFF: Last Activation
 
 * 00080000..0008FFFF: Visual Frame (Y)
 * 00090000..0009FFFF: Visual Frame (U)
@@ -112,7 +117,8 @@ Neuron:
 ** NI: Neuron ID
 *** Identifies the source neuron.
 * Byte 0: b0..3 Neuron Type
-** 0=Weighted inputs from Neural RAM
+** 0=Weighted inputs from Neural RAM (Current Frame)
+** 1=Weighted inputs from Neural RAM (Last Frame)
 ** 8=Input VFY
 ** 9=Input VFU
 ** A=Input VFV
@@ -122,10 +128,24 @@ Neuron:
 ** E=Input DVFV
 ** F=Input DVFZ
 ** Pixels are on a 4x4 grid
+** Thus, the NN visual input is 80x50.
+* Byte 0: High 4, Depends on Neuron Type
+** Visual Input, Gives Pixel Offset
 
 * Byte 1: High 4=Bias, Low 4=Gain
 ** Gain scales the weighted results, and Bias is added to the result.
 ** Result is clamped to byte range.
+** Bias maps linearly between +1.0 and -1.0.
 
-Neuron RAM
-* 0: Activation
+Impulse Registers
+* Neurons 4080-4095 Will map to a set of 16 impulse registers.
+* IR0=Move Left
+* IR1=Move Right
+* IR2=Move Forwards
+* IR3=Move Backwards
+* IR4=Turn Left
+* IR5=Turn Right
+* IR6=Look Up
+* IR7=Look Down
+* IR8=Jump
+* IR9=Fire
