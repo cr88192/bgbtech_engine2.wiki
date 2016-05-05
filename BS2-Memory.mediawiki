@@ -2,7 +2,10 @@ BS2 Memory Model
 
 === Arrays ===
 
-Arrays will be objects but may mimic C style pointers. An array may be offset or potentially cast to another type. However.
+Arrays will be objects but may mimic C style pointers. An array may be offset or potentially cast to another type.
+
+Internally array offsets will be in terms of bytes.
+Arithmetic may be used to offset the array.
 
 
 === Local vs Global ===
