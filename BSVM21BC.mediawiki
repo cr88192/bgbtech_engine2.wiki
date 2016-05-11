@@ -90,9 +90,10 @@ In cases where an NLong is used as a long, and is 32-bit in storage, it will be 
 Narrower types will implicitly widen to their parent core type, with the narrower type primarily effecting storage. As a result, intermediate arithmetic results may reflect the wider type.
 
 
-=== X128 ===
+=== V64 and X128 ===
 
 X128 will be an extended-core type which exists as a subset of Address.
+V64 will exist as an extended-core subtype of Double or Address.
 
 IOW:
 * Address
@@ -104,6 +105,12 @@ IOW:
 *** vec2l
 *** vec2f/vec3f/vec4f
 *** vec2d
+*** dcomplex
+* Double
+** V64
+*** vec2i
+*** vec2f
+*** fcomplex
 
 
 An X128 value represents a 128 bit quantity, which may have one of several possible interpretations:
@@ -131,15 +138,6 @@ For vec3f and vec4f:
 If the vector operation type is narrower than the full width of the vector, then the contents of the remaining vector elements is undefined.
 
 Note that these vectors do not necessarily correspond with SIMD features provided by the underlying CPU architecture.
-
-
-X64 will exist as an extended-core subtype of Double.
-
-Subtypes:
-* Double
-** X64
-*** vec2i
-*** vec2f
 
 
 === Signature Strings ===
