@@ -985,3 +985,17 @@ More Array ops:
 * E1 9D Ax, JNENULL					//Jump If Not Null
 * E1 9E Ix Ax, JEQNULLL				//Jump If Null (Local)
 * E1 9F Ix Ax, JNENULLL				//Jump If Not Null (Local)
+
+* E1 A0, MKV2I				//Make Vec2i from 2 ints
+* E1 A1, MKV2F				//Make Vec2f from 2 floats
+* E1 A2, CVTVI2AA				//Convert Vec2i to Variant
+* E1 A3, CVTVF2AA				//Convert Vec2f to Variant
+* E1 A4, CVTAA2VI				//Variant to Vec2i
+* E1 A5, CVTAA2VF				//Variant to Vec2f
+* E1 A6, CVTAA2X4I				//Variant to Vec4i (also Vec3i)
+* E1 A7, CVTAA2X4F				//Variant to Vec4f (also Vec3f)
+
+* E1 A8, CVTX4F2AA				//Convert Vec4f to Variant
+* E1 A9, CVTX3F2AA				//Convert Vec3f to Variant
+* E1 AA, CVTXQF2AA				//Convert Quat to Variant
+* E1 AB, CVTX2D2AA				//Convert Vec2d to Variant
