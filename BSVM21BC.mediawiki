@@ -93,7 +93,7 @@ Narrower types will implicitly widen to their parent core type, with the narrowe
 === V64 and X128 ===
 
 X128 will be an extended-core type which exists as a subset of Address.
-V64 will exist as an extended-core subtype of Double or Address.
+V64 will exist as an extended-core subtype of Address.
 
 IOW:
 * Address
@@ -105,13 +105,11 @@ IOW:
 *** vec2l
 *** vec2f/vec3f/vec4f
 *** vec2d
-*** dcomplex
-* Double
+**** dcomplex
 ** V64
 *** vec2i
 *** vec2f
-*** fcomplex
-
+**** fcomplex
 
 An X128 value represents a 128 bit quantity, which may have one of several possible interpretations:
 * 4 Integers
@@ -130,14 +128,19 @@ Components will be labeled as:
 ** As a 128 bit element
 * A will be the low-order bits, and D the high order bits.
 ** AB will thus be the low half of an Int128, and CD the upper half.
+* V64 will only have A and B.
 
 For vec3f and vec4f:
 * X, Y, Z, W
-** Where X=A and W=D
+** Where X=A, Y=B, Z=C, and W=D
 
 If the vector operation type is narrower than the full width of the vector, then the contents of the remaining vector elements is undefined.
 
-Note that these vectors do not necessarily correspond with SIMD features provided by the underlying CPU architecture.
+Note that these vectors do not necessarily correspond with or map to SIMD features provided by the underlying CPU architecture.
+
+Note that the VM will not remember the type of values held in a V64 or X128 value. As a result, type-specific conversion ops are needed to produce variant. However, when converting variant to V64 or X128 values, only the element type will be relevant in the conversion (thus, for example, Vec2f and FComplex will use the same conversion ops).
+
+While X128 requires dedicated init/deinit/copy ops, these will be unnecessary for V64 types (which are narrower and thus can be stored directly).
 
 
 === Signature Strings ===
@@ -147,7 +150,7 @@ Signature Characters:
 *  b, bool (byte)
 *  c, char8
 *  d, double
-*  e, (long double)
+*  e, (long double), alias for double.
 *  f, float
 *  g, float128
 *  h, ubyte (unsigned byte)
@@ -997,3 +1000,6 @@ More Array ops:
 * E1 A9, CVTX3F2AA				//Convert Vec3f to Variant
 * E1 AA, CVTXQF2AA				//Convert Quat to Variant
 * E1 AB, CVTX2D2AA				//Convert Vec2d to Variant
+
+* E1 AC, CVTCF2AA				//Convert FComplex to Variant
+* E1 AD, CVTCD2AA				//Convert DComplex to Variant
