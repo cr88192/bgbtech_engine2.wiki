@@ -103,7 +103,9 @@ Tags within toplevel:
 ** These are encoded as a series of UVLI values.
 ** If present, the global main precedes any package main functions.
 ** Otherwise, the first main is the default main.
-
+* FOURCC('PVBM')
+** Public Visible BitMap
+** Encodes a bitmap for which declarations are publicly visible (and thus preloaded if looking for exports).
 
 GBLS consists of a series of tags, each defining an entry in the global table. The GIX table will have a corresponding offset for each tag in this table, relative to the start of the GBLS data area. Note that there is not necessarily a 1:1 mapping between tags in GBLS and entries in GIX. Padding may exist in GBLS, and entries may be null in GIX. References to the globals table will be keyed against GIX.
 
@@ -126,6 +128,17 @@ GBLS lumps:
 ** Interface
 * TWOCC('PK')
 ** Package
+
+
+PVBM:
+* RLE compressed bitmap, with 1 bit per GIX entry.
+* 000x-xxxx: Run of 1-32 0x00 bytes.
+* 001x-xxxx: Run of 1-32 0xFF bytes
+* 0100-xxxx (xxxx-xxxx)+: Run of 1-16 Raw bytes
+* 0110-xxxx: Byte encoding bits 0..3, 4..7=1 
+* 0111-xxxx: Byte encoding bits 4..7, 0..3=1 
+* 10xx-xxxx: Byte encoding bits 0..5, 6/7=0
+* 11xx-xxxx: Byte encoding bits 2..7, 0/1=0
 
 
 === Definitions ===
