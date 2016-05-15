@@ -38,3 +38,22 @@ Area Lighting:
 
 Note that normally light colors are kept normalized, such that (R^2+G^2+B^2)=1.
 * This helps keep intensity similar between colored and uncolored lights.
+
+=== Texture Chunk Rendering (idea) ===
+
+Not strictly an original idea.
+
+For eligible chunks, rather than use raw vertex arrays, voxel data is encoded into a texture:
+* Each pixel represents 1 voxel face.
+* Each plane is thus 16x16 pixels.
+* Each axis will need 17 planes.
+** Will need 51 16x16 faces (17*3).
+** A 128x128 texture holds 64 faces.
+** Cost ~= 64kB (can't use DXTn).
+* Chunk will need 102 triangles.
+** Need ~ 16B per vertex (6B XYZ, 4B ST, 4B RGBA).
+
+Pixel:
+* R=S coord (in atlas)
+* G=T coord (in atlas)
+* B=block light/color (coded).
