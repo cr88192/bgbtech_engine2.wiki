@@ -57,3 +57,6 @@ Pixel:
 * R=S coord (in atlas)
 * G=T coord (in atlas)
 * B=block light/color (coded).
+
+Geometry ST coords encode both the location in pixel-plane space, as well as are interpolated for the pixel within the texture.
+They will likely need to be split up in the vertex shader, and handled separately in the fragment shader.
