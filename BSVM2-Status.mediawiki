@@ -15,6 +15,7 @@ Mostly Done / Basically Working:
 ** TODO/TBD: Add jump-table "switch()"
 *** Currently only uses linear and binary dispatching.
 * Class/Instance Objects
+** Classes are tested and working
 ** Interfaces are untested/incomplete
 ** Structs are not fully tested.
 *** TBD/TODO: Store structs inline in classes and other structs?
@@ -23,8 +24,12 @@ Mostly Done / Basically Working:
 
 Partially Done:
 * String Operations
-** Implemented in compiler, VM Operations TODO
+** Implemented in compiler
+** TODO: Implement logic in interpreter
 
 Not Done:
 * Exceptions
 * Alternate declaration syntax
+* TBD: Generics?
+* TBD: Unchecked pointers?
+** The role intended for checked pointers has been mostly assumed by arrays.
