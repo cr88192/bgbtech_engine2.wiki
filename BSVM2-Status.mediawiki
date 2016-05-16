@@ -1,0 +1,30 @@
+Implementation Status for BSVM2
+
+General Status: Testing and Debugging.
+
+Mostly Done / Basically Working:
+* Core Arithmetic
+** Various operations untested/incomplete.
+** Dropped ZO operations in favor of more discrete opcodes.
+*** ZO ops often require either a costly N-level switch or high levels of macro expansion.
+*** Since nearly all arithmetic ops were already covered by discrete ops, added the rest.
+* Basic Vector Operations
+** TODO: Finish unary vector ops.
+* Control Flow Constructs
+** TODO: Test all control flow constructs.
+** TODO/TBD: Add jump-table "switch()"
+*** Currently only uses linear and binary dispatching.
+* Class/Instance Objects
+** Interfaces are untested/incomplete
+** Structs are not fully tested.
+*** TBD/TODO: Store structs inline in classes and other structs?
+* Basic array operations
+** Arrays are working
+
+Partially Done:
+* String Operations
+** Implemented in compiler, VM Operations TODO
+
+Not Done:
+* Exceptions
+* Alternate declaration syntax
