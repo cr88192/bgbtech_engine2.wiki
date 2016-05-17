@@ -33,3 +33,18 @@ Not Done:
 * TBD: Generics?
 * TBD: Unchecked pointers?
 ** The role intended for checked pointers has been mostly assumed by arrays.
+
+
+Vector Ops
+* vec+vec
+* vec-vec
+** Add/Subtract components.
+* vec*vec
+** For vec2f/3f/4f, multiply components #[a,b]*#[c,d] => #[a*c, b*d]
+** For quatf, does a quaternion multiply.
+* vec/vec
+** For vec2f/3f/4f, divide components  #[a,b]/#[c,d] => #[a/c, b/d]
+* vec%vec
+** Cross product.
+* vec^vec
+** Dot Product.
