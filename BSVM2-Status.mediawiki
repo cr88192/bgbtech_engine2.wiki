@@ -2,6 +2,8 @@ Implementation Status for BSVM2
 
 General Status: Testing and Debugging.
 
+=== General ===
+
 Mostly Done / Basically Working:
 * Core Arithmetic
 ** Various operations untested/incomplete.
@@ -34,6 +36,8 @@ Not Done:
 * TBD: Unchecked pointers?
 ** The role intended for checked pointers has been mostly assumed by arrays.
 
+
+=== Vectors ===
 
 Vector Ops
 * vec+vec
