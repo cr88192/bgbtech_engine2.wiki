@@ -44,7 +44,15 @@ Vector Ops
 ** For quatf, does a quaternion multiply.
 * vec/vec
 ** For vec2f/3f/4f, divide components <nowiki> #[a,b] / #[c,d] => #[a/c, b/d] </nowiki>
+** For quatf, does a quaternion divide.
 * vec%vec
 ** Cross product.
 * vec^vec
 ** Dot Product.
+* vec*real
+** Scale vector by real.
+* vec/real
+** Scale vector by (1.0/real).
+
+* -vec
+** Negate vector.
