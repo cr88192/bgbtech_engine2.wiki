@@ -40,10 +40,10 @@ Vector Ops
 * vec-vec
 ** Add/Subtract components.
 * vec*vec
-** For vec2f/3f/4f, multiply components #[a,b]*#[c,d] => #[a*c, b*d]
+** For vec2f/3f/4f, multiply components '''#[''' a,b ''']''' * '''#[''' c,d ''']''' => '''#[''' a*c, b*d ''']'''
 ** For quatf, does a quaternion multiply.
 * vec/vec
-** For vec2f/3f/4f, divide components  #[a,b]/#[c,d] => #[a/c, b/d]
+** For vec2f/3f/4f, divide components  '''#[''' a,b ''']''' / '''#[''' c,d ''']''' => '''#[''' a/c, b/d ''']'''
 * vec%vec
 ** Cross product.
 * vec^vec
