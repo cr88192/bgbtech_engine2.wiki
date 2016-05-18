@@ -2,6 +2,7 @@ Implementation Status for BSVM2
 
 General Status: Testing and Debugging.
 
+
 === General ===
 
 Mostly Done / Basically Working:
@@ -28,6 +29,7 @@ Partially Done:
 * String Operations
 ** Implemented in compiler
 ** TODO: Implement logic in interpreter
+*** UPDATE: mostly done.
 
 Not Done:
 * Exceptions
@@ -35,6 +37,11 @@ Not Done:
 * TBD: Generics?
 * TBD: Unchecked pointers?
 ** The role intended for checked pointers has been mostly assumed by arrays.
+
+To Be Decided:
+* Eval: Special parser mode and dedicated AST level interpreter?
+** Alternate mode would allow expressions at the top-level but disallow almost everything else.
+** Only a small dynamic subset would be used.
 
 
 === Vectors ===
@@ -53,10 +60,41 @@ Vector Ops
 ** Cross product.
 * vec^vec
 ** Dot Product.
+
+* -vec
+** Negate vector.
+
+TODO:
 * vec*real
 ** Scale vector by real.
 * vec/real
 ** Scale vector by (1.0/real).
 
-* -vec
-** Negate vector.
+Properties:
+* x, y, z, w: vecNf
+* a, b, c, d: vecNi
+* i, j, k, r: quatf (in addition to xyzw)
+** i, r: FComplex, DComplex
+* neg: Negate
+* rcp: Reciprocal
+* sqrt: Square Root
+* len: Length
+* len2: Length^2
+
+Possible Properties:
+* xy, yz, xz, zx, ..., zyx, ...
+** Basically, support possible subsets and shuffle permutations as properties?...
+
+=== Strings ===
+
+ string s;
+ variant v;
+ int i;
+ ..
+ s=(string)i;  //convert value to string
+ i=(int)s; // parse value from string.
+ 
+ s=(string)v;  //coerce or flatten value to string?
+ v=(variant)s; //TBD: parse or cast directly?
+
+Possibly, automatic flattening and parsing will only apply to types which can't possibly already be a string or hold strings as a subtype. Implicitly, this would exclude conversions between string and variant, where a variant can reasonably hold a string.
