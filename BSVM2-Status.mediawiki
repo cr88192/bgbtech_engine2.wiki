@@ -90,10 +90,8 @@ Possible Properties:
  string s;
  variant v;
  int i;
- ..
  s=(string)i;  //convert value to string
  i=(int)s; // parse value from string.
- 
  s=(string)v;  //coerce or flatten value to string?
  v=(variant)s; //TBD: parse or cast directly?
 
