@@ -88,3 +88,6 @@ Possible:
 * The data in the array will be encoded using Base64.
 * DenseArray will be limited to primitive types.
 ** Values will be interpreted as a raw sequence of bytes in big-endian order.
+
+ #D8UB[AAAAAAAAAAA]
+ Would encode a series of 8 bytes.
