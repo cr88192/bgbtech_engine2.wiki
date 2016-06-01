@@ -1,0 +1,14 @@
+Simple Case:
+* Block coded as IMA ADPCM
+** init:WORD
+** step:BYTE
+** resv:BYTE
+** data:BYTE[]
+
+Step:
+* 0..88: Normal ADPCM Block (Mono)
+** Samples encoded at 4 bit each.
+** For stereo, center channel is duplicated.
+* 89..127: Simple Joint Stereo
+** 16 bit sample blocks, 4x 3-bit center, 3 bit side, 1 bit resv.
+** Resv is side S.4.3 side-channel predictor.
