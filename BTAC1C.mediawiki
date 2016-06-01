@@ -1,3 +1,11 @@
+BTAC1C will be a hacked superset of MS-IMA-ADPCM.
+
+If used, it will reuse the RIFF WAVE format.
+* If encoded without extensions, it may use the IMA ADPCM tag.
+** In this mode, only power-of-2 fudging is used.
+* With extensions, some as-of-yet TBD alternate format tag will be used.
+
+
 Simple Case:
 * Block coded as IMA ADPCM (Mono)
 ** init:WORD    //Initial Predictor
