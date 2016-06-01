@@ -9,6 +9,16 @@ Step:
 * 0..88: Normal ADPCM Block (Mono)
 ** Samples encoded at 4 bit each.
 ** For stereo, center channel is duplicated.
-* 89..127: Simple Joint Stereo
+* 89..127: Simple Joint Stereo (Ext)
 ** 16 bit sample blocks, 4x 3-bit center, 3 bit side, 1 bit resv.
 ** Resv is side S.4.3 side-channel predictor.
+** Side channel will be be 1/4 the sample rate of the main channel.
+* 128..255: Reserved
+
+In mono samples, BTAC1C will use the same base format as MS-IMA ADPCM.
+
+
+BTAC1C will impose a constraint over IMA ADPCM that both the storage block and logical sample block are to be power of 2 sizes.
+The storage block will be a power-of-2 size, but will only encode 2^N-8 samples. Every 2^(N-3) samples, there will be a missing sample. During decoding, these missing samples are to be filled in with the average of the 2 adjacent samples.
+
+The result will be that the recording will be slightly shorter if decoded as ADPCM than as BTAC1C.
