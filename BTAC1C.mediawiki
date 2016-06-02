@@ -1,10 +1,10 @@
 BTAC1C will be a hacked superset of IMA ADPCM.
 
 If used, it will reuse the RIFF WAVE format:
-* If encoded without extensions, it may use the IMA ADPCM tag (0x11).
+* If encoded without extensions, it may use the IMA ADPCM tag (wFormatTag=0x0011).
 ** In this mode, only power-of-2 fudging is used.
 ** The audio data will be approx 2% shorter if decoded as normal ADPCM.
-* With extensions, some as-of-yet TBD alternate format tag will be used.
+* With extensions, it will use a different tag (wFormatTag=0x7B1C).
 
 
 Simple Case:
