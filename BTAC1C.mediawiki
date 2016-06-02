@@ -1,7 +1,7 @@
-BTAC1C will be a hacked superset of IMA-ADPCM.
+BTAC1C will be a hacked superset of IMA ADPCM.
 
 If used, it will reuse the RIFF WAVE format:
-* If encoded without extensions, it may use the IMA-ADPCM tag (0x11).
+* If encoded without extensions, it may use the IMA ADPCM tag (0x11).
 ** In this mode, only power-of-2 fudging is used.
 ** The audio data will be approx 2% shorter if decoded as normal ADPCM.
 * With extensions, some as-of-yet TBD alternate format tag will be used.
@@ -43,6 +43,7 @@ Step (Right/Side):
 * 128..216: Joint Stereo (Stereo Ext)
 ** 16 bit sample blocks, 4x 3-bit center, 3 bit side, 1 bit resv.
 ** Side channel will be be 1/4 the sample rate of the center channel.
+** The 3 bit samples will behave the same as a 4 bit sample with the LSB padded with a 1.
 * 217..255: Reserved
 
 In mono samples, BTAC1C will use the same base format as IMA ADPCM.
