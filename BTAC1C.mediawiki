@@ -61,3 +61,15 @@ Example, a block will be 512 bytes, and will encode 1016 samples. A filler sampl
 For split stereo blocks (in extended mode), similarly samples will be either doubled or averaged to make up for the 2x difference in effective sample rate. In extended stereo mode, the block will encode 2^N-16 samples (rather than 2^N-8), as a result 16 pad samples are inserted per block.
 
 For split stereo blocks (in IMA ADPCM mode), then the stereo data is at the normal sample rate (and 8 samples are inserted).
+
+
+=== Joint Stereo ===
+
+Definitions:
+* Audio data consists of a series of 16-bit sample words
+** Each sample word is little endian.
+** 16 bit sample blocks, 4x 3-bit center, 4 bit side.
+*** 0..2=Center0, 3..5=Center1, 6..8=Center2, 9..11=Center3, 12..15=Side
+* Center=(Left+Right)/2
+* Side=Left-Center
+* Otherwise it is functionally similar to other ADPCM blocks.
