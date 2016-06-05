@@ -21,12 +21,12 @@ Simple Case:
 ** step_r:BYTE  //Right Initial Step
 ** resv_r:BYTE  //0
 ** data:BYTE[]  //4 bits sample, interleaved left/right
-* Or, As extended (BTAC1C Stereo Only)
+* Or, As extended Joint-Stereo (BTAC1C Stereo Only)
 ** init_c:WORD  //Center Initial Predictor
 ** step_c:BYTE  //Center Initial Step
 ** resv_c:BYTE  //Reserved, 0
 ** init_s:WORD  //Side Initial Predictor (or Offset)
-** step_s:BYTE  //Side Initial Step
+** step_s:BYTE  //Side Initial Step (128..216)
 ** resv_s:BYTE  //Reserved, 0
 ** data:BYTE[]  //3 or 4 bits/sample
 
@@ -42,8 +42,8 @@ Step (Right/Side):
 * 90..127: Reserved
 * 128..216: Joint Stereo (Stereo Ext)
 ** 16 bit sample blocks, 4x 3-bit center, 4 bit side.
-*** 0..2=C0, 3..5=C1, 6..8=C2, 9..11=C3, 12..15=S
-** Side channel will be be 1/4 the sample rate of the center channel.
+*** 0..2=Center0, 3..5=Center1, 6..8=Center2, 9..11=Center3, 12..15=Side
+** Side channel will be stored at 1/4 the sample rate of the center channel.
 ** The 3 bit samples will behave the same as a 4 bit sample with the LSB padded with a 0.
 * 217..255: Reserved
 
