@@ -41,9 +41,10 @@ Step (Right/Side):
 ** Right channel initial predictor interpreted as an L/R offset.
 * 90..127: Reserved
 * 128..216: Joint Stereo (Stereo Ext)
-** 16 bit sample blocks, 4x 3-bit center, 3 bit side, 1 bit resv.
+** 16 bit sample blocks, 4x 3-bit center, 4 bit side.
+*** 0..2=C0, 3..5=C1, 6..8=C2, 9..11=C3, 12..15=S
 ** Side channel will be be 1/4 the sample rate of the center channel.
-** The 3 bit samples will behave the same as a 4 bit sample with the LSB padded with a 1.
+** The 3 bit samples will behave the same as a 4 bit sample with the LSB padded with a 0.
 * 217..255: Reserved
 
 In mono samples, BTAC1C will use the same base format as IMA ADPCM.
