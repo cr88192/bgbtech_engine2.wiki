@@ -2,8 +2,12 @@ Motivations:
 * PAK doesn't allow data compression.
 ** Simple format, few features.
 * ZIP will tend to involve a lot of extra "busywork"
-** Its design will tend to result in using multiple redundant copies of data.
+** Its design will tend to result in redundant copies of a file in RAM.
+*** In certain use cases, such as doing virtual mmap type uses.
 ** Its central directory is expensive to process into an efficient form.
+*** Need a full pass to decode directory.
+*** Linear searching doesn't scale well.
+*** So, may need to rebuild a directory tree in RAM.
 
 
 Possible Thoughts:
@@ -11,8 +15,9 @@ Possible Thoughts:
 * Files may be stored together in shared chunks.
 ** Contents within chunks is typically loaded together.
 ** Compression will be applied per-chunk, not per-file.
-** Chunks and other image-level structures will be aligned to 512 bytes.
 ** Files within chunks will follow a 64 byte alignment.
+** This is intended mostly for small files.
+* Chunks and other image-level structures will be aligned to 512 bytes.
 * Large files will be split into multiple chunks.
 ** Chunk size will be variable.
 ** 4 MB seems like a reasonable default size limit.
@@ -26,10 +31,13 @@ Possible Thoughts:
  u32 nDirEnts;		//Number of directory entries.
  u64 ofsChkInfo;	//Offset of chunk info table.
  u32 nChunks;		//Number of chunks in image.
- u32 blkmChkId;		//Block map chunk id
+ u32 blkmChkId;		//Block map chunk id (0 if unused)
  };
 
 The directory will claim any chunks it uses to itself.
+Similarly, allocation bitmaps will exist within their own chunks.
+
+The chunk table starts at 1, with the first entry in the table corresponding to index 1. Similar also applies to the central directory. This is so that 0 can be used as a 'null' value.
 
 
  struct BtPak0_ChunkInfo_s {
@@ -76,7 +84,7 @@ Names:
 Note that a file contained within a multi-file chunk may not span between chunks.
 
 
-Optional Cell Bitmaps:
+Optional Cell Bitmaps (ommitted for read-only images):
 * Will exist for image-scope blocks, each of which is 512 bits.
 * May be stored for chunks containing multiple files.
 * Each cell or block will have 2 bits:
@@ -84,3 +92,11 @@ Optional Cell Bitmaps:
 ** 1=Start of chunk or file
 ** 2=Data for chunk or file
 ** 3=Reserved
+
+
+File Clustering:
+* Small files will be clustered by path and by file type.
+** Type will take precedence, followed by path.
+** Type clustering will likely assume file extension.
+*** Extended heuristics may be used (ex: lumping textual formats, ...).
+*** Heuristics may indicate file types which should no be compressed.
