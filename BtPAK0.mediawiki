@@ -64,8 +64,8 @@ Feilds:
  deTy: 0=unused, 1=normal file, 2=directory
 
 For multi-file chunks the oszFile feild will be decoded as:
-* size=oszFile>>chunk.shOsz;
-* offset=(ofzFile&((1<<chunk.shOsz)-1))<<chunk.shCell;
+* size=oszFile&gt;&gt;chunk.shOsz;
+* offset=(ofzFile&((1&lt;&lt;chunk.shOsz)-1))&lt;&lt;chunk.shCell;
 * For other chunks, it gives the logical file size.
 
 Names:
