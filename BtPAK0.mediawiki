@@ -24,6 +24,12 @@ Possible Thoughts:
 * Will primarily assume read-only images.
 ** Read/Write could be done by optionally storing cell bitmaps.
 
+General:
+* Multibyte values will be little endian.
+* All fields should be properly aligned.
+** If a field is misaligned, it is likely a spec or design error.
+** Likewise if a structure is not the indicated size.
+
 
  struct BtPak0_Header_s {
  EIGHTCC magic;		//"BT2PACK0"
@@ -49,8 +55,8 @@ The chunk table starts at 1, with the first entry in the table corresponding to 
  byte cfl;			//Chunk Flags
  byte shOsz;		//Shift for offset+size
  byte shCell;		//Shift for cells
- byte pad[8];
- };
+ byte resv[8];		//
+ };					//32 bytes
 
 Feilds:
 * cm: 0=Store, 8=Deflate, 9=Deflate64, 10=BTLZH
@@ -68,7 +74,7 @@ Feilds:
  byte deTy;			//DirEnt type
  byte deFl;			//DirEnt flags
  byte resv[6];		//
- };
+ };					//64 bytes
  deTy: 0=unused, 1=normal file, 2=directory
 
 For multi-file chunks the oszFile feild will be decoded as:
@@ -79,9 +85,12 @@ For multi-file chunks the oszFile feild will be decoded as:
 Names:
 * Names that fit within 40 bytes will be encoded directly.
 * Otherwise, the name field will start with 0xFF, 0xFF, 0xFF, 0x00
-** Name+8=u64 oszName; Name+16=u32 chkIdName;
+** Name+8=u64 oszName;
+** Name+4=u32 chkIdName;
 
 Note that a file contained within a multi-file chunk may not span between chunks.
+
+Directory entries will use chkId instead to hold the index of the first entry within the child directory.
 
 
 Optional Cell Bitmaps (ommitted for read-only images):
