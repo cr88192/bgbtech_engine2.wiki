@@ -138,16 +138,17 @@ Chunk Format
 Chunk data is encoded inside of a bitstream.
 A single bitstream is used for a given chunk.
 
-Tag Rice(3)
+* Tag:Rice(3)
 *  0: End of Chunk
 *  1: Chunk Table Size (TS), Rice(7)
 **    Gives the number of unique block types in the chunk.
 **    1..256: Use 8-bit indices.
 **    257..4096: Use 12-bit indices.
 *  2: Block Plane Mask, Rice(7)
-**    Encodes which planes are present in the Block Plane Data.
-**    Absent planes are assumed to be zeroes.
+**    Gives a mask which encodes which planes are present in the Block Plane Data.
+**    Absent planes are assumed to be all zeroes.
 **    TSz=TS*TP (Where, TP is the number of planes present).
+***     TP is the count of 1 bits in the mask, starting from the LSB.
 *  3: Paramater Value
 **    Rice(3) Index
 **    QExpBase(5) Value
@@ -156,18 +157,22 @@ Tag Rice(3)
 **	May be absent if chunk only has a single block type.
 **	May be omitted in favor of an Index4 plane if TS<=16.
 *  5: Index12 or Index4 Plane (Optional, LZ:2048)
-**    Gives bits 8-11 of each index (Index12).
+**    Gives bits 8-11 of each index (Index12) if Index8 is present.
 **    Will be absent for chunks with 8-bit indices.
 **    If present w/o Index8 and TS<=16, Interpret as Index4
 **    Index4 will encode each index in 4 bits.
 *  6: Block Plane Data (LZ:TSz)
 **    Gives data for the planes which are present.
 **    Planes are laid out in order.
-**    Data for one plane for all blocks will precede that for the next plane.
+**    Data for one plane for all block types will precede that for the next plane.
+**    On reading, data will be repacked into its internal format.
+***     The planar layout is to help with compression.
 
 * Parameters:
 **  1=Chunk Flags
 **  2=LZ Control
+
+Chunks with only a single block type may omit an Index, in which case the whole chunk will be interpreted as a single type of block.
 
 TLV Format:
 * 0xE0, End Of Data
