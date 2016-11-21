@@ -53,7 +53,7 @@ ChunkLZ data may not exceed the allowed number of bytes for the payload.
 It may encode less than the allowed byte count (for incomplete payloads), in which case any remaining 
 bytes are to be zeroed.
 
-Chunk LZ
+Organized as a series of runs following this pattern:
 *  AdRiceDC(R) Number of Raw Symbols (Raw)
 **	AdRiceDC(S) 0..255: Raw Symbols (STF2)
 *  AdRiceDC(L): Length (Len)
@@ -71,7 +71,9 @@ Chunk LZ
 **  Dist gives the distance in the sliding window.
 ***    If (Dist==0), Reuse last dist.
 
+
 Bits are encoded in this format in MSB first order.
+
 
 STF2:
 * Symbol encoded as an index.
