@@ -5,7 +5,7 @@ Regions:
 * Regions are organized into a 3D grid, up to 4096x4096x256
 ** Maximum theoretical world size is thus 1024km x 1024km x 64km
 * Voxel/Block Type IDs are assigned per-world, and are mapped to a name.
-** There may be up to 4096 Type IDs, each with 4 bits.
+** There may be up to 4096 Type IDs, each with 4 mode bits.
 * Chunks don't store a 3D grid of voxels directly, but instead use an index.
 ** The index may be 4, 8, or 12 bits.
 ** There are typically far fewer than the maximum number of unique blocks, so using an index saves space.
@@ -15,6 +15,15 @@ Voxel Data:
 * 8 bits, attribute data (Block specific)
 * 8 bits, block lighting.
 * 8 bits, area lighting.
+* 16 bits, voxel auxiliary data.
+
+Voxel Data, interpreted as an integer value or as a string. Meaning depends on block.
+* ent_mob: Interpreted as a spawn string.
+** classname parems*
+
+Attribute Bits, Typical
+* 0/1=Direction
+* 2=Vertical Flip
 
 
 === Lighting ===
@@ -30,14 +39,134 @@ Block Lighting:
 Area Lighting:
 * 8 bit area lighting is used.
 ** Area lighting falls off slower than block lighting, and is implicitly uncolored.
-** Possible: use 6.2:
-** White (0.33, 0.34, 0.33)
-** Green/Cyan (0.15, 0.50, 0.35)
-** Blue/Magenta (0.35, 0.15, 0.50)
-** Red/Yellow (0.50, 0.35, 0.15)
+** Organized as 5.3 bits, with a 5 bit intensity, and 3 bit tag.
+*** Tag: 0=Generic white light, 1..3=Sky1..Sky3, 4..7=Eff0..Eff3
+*** Multiple skies may exist, in which case the tag says which is lighting these chunks.
 
 Note that normally light colors are kept normalized, such that (R^2+G^2+B^2)=1.
 * This helps keep intensity similar between colored and uncolored lights.
+
+=== Chunk LZ ===
+
+ChunkLZ data may not exceed the allowed number of bytes for the payload.
+
+It may encode less than the allowed byte count (for incomplete payloads), in which case any remaining 
+bytes are to be zeroed.
+
+Chunk LZ
+*  AdRiceDC(R) Number of Raw Symbols (Raw)
+**	AdRiceDC(S) 0..255: Raw Symbols (STF2)
+*  AdRiceDC(L): Length (Len)
+**    0=No Run/EOB
+**    >0=Length
+***      AdRiceDC(D): Distance(Dist)
+
+* (Raw==0) && (Len==0): EOB
+**  No distance is encoded.
+* (Raw!=0) && (Len==0): No Match
+* (Len!=0): Match
+**  Len gives the number of bytes, with a minimum match of 3.
+***    (Len==1), Reuse last Length
+***    (Len==2), Special (Dist==Tag)
+**  Dist gives the distance in the sliding window.
+***    If (Dist==0), Reuse last dist.
+
+Bits are encoded in this format in MSB first order.
+
+STF2:
+* Symbol encoded as an index.
+* Symbol swaps places with symbol at ((I*7)/8).
+
+Rice:
+* Q bit unary code prefix (1 bits terminated by 0).
+** Value is the number of 1 bits.
+* Followed by a Rk bit suffix.
+
+AdRice:
+* Adjusts Rk based on Q
+** Q=0: Rk=(Rk>0)?(Rk-1):0
+** Q=1: Rk=Rk
+** Q=2/3: Rk=Rk+1 (clamped to 15).
+** Q=4..7: Rk=Rk+2 (clamped to 15).
+
+AdRiceDC:
+* Special case if Q prefix sufficiently long.
+* This case, if Q>=(8+Rk)
+** J=Q-(7+Rk)
+** Suffix is J*(5+Rk) bits.
+** Rk=Rk+2*J (clamped to 15).
+
+AdRiceLL:
+* Special case if Q>=8
+** J=Q-8
+** Suffix is 5+J*3 bits.
+** Rk=Rk+3+J (clamped to 15).
+
+
+
+=== Chunk/Region Format ===
+
+Chunk Format
+  E4, Word24, 'CHK0'
+    Context Data (E1 tag containing a coded bitstream)
+
+Tag Rice(3)
+  0: End of Chunk
+  1: Chunk Table Size (TS), Rice(7)
+    Gives the number of unique block types in the chunk.
+    1..256: Use 8-bit indices.
+    257..4096: Use 12-bit indices.
+  2: Block Plane Mask, Rice(7)
+    Encodes which planes are present in the Block Plane Data.
+    Absent planes are assumed to be zeroes.
+    TSz=TS*TP (Where, TP is the number of planes present).
+  3: Paramater Value
+    Rice(3) Index
+    QExpBase(5) Value
+
+  4: Index8 Plane (LZ:4096)
+	May be absent if chunk only has a single block type.
+	May be omitted in favor of an Index4 plane if TS<=16.
+  5: Index12 or Index4 Plane (Optional, LZ:2048)
+    Gives bits 8-11 of each index (Index12).
+    Will be absent for chunks with 8-bit indices.
+    If present w/o Index8 and TS<=16, Interpret as Index4
+    Index4 will encode each index in 4 bits.
+  6: Block Plane Data (LZ:TSz)
+    Gives data for the planes which are present.
+    Planes are laid out in order.
+    Data for one plane for all blocks will precede that for the next plane.
+
+
+Parameters:
+  1=Chunk Flags
+
+
+Region:
+E4, Word24, 'RGN0'
+  Region Header
+  E4, Word24, 'OFS4'
+
+'OFS4': Chunk offsets as 32-bit words.
+'OFS3': Chunk offsets as 24-bit words.
+
+'CEBM': Cell Bitmap (Inline)
+	Directly stores the bitmap data.
+'COBM': Cell Bitmap (Offset)
+	Word32 offs;	//Offset of bitmap in region image
+	Word32 size;	//Size of bitmap in region image
+
+'STRS': String Data (Inline)
+	String Table Data.
+
+Cell Bitmap: 2 Bits/Cell
+  00=Free Cell
+  01=Alloc Head
+  10=Alloc Data
+  11=Reserved
+
+Each cell is 64 bytes.
+
 
 === Texture Chunk Rendering (idea) ===
 
