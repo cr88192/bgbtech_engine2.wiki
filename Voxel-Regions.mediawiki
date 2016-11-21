@@ -47,87 +47,6 @@ Area Lighting:
 Note that normally light colors are kept normalized, such that (R^2+G^2+B^2)=1.
 * This helps keep intensity similar between colored and uncolored lights.
 
-=== Chunk LZ ===
-
-ChunkLZ data may not exceed the allowed number of bytes for the payload.
-
-It may encode less than the allowed byte count (for incomplete payloads), in which case any remaining 
-bytes are to be zeroed.
-
-ChunkLZ data is always terminated with an EOB.
-
-Initial values (for each LZ encoded payload):
-* Rk=4, Sk=4, Lk=4, Dk=4;
-* Initial (last) Length/Distance=Undefined
-
-Organized as a series of runs following this pattern (Ver 0):
-*  AdRiceDC(Rk) Number of Raw Symbols (Raw)
-**	AdRiceDC(Sk) 0..255: Raw Symbols (STF2)
-*  AdRiceDC(Lk): Length (Len)
-**    0=No Run/EOB
-**    >0=Length
-***      AdRiceDC(Dk): Distance(Dist)
-
-Organized as a series of runs following this pattern (Ver 1):
-*  AdRiceLL(Rk) Number of Raw Symbols (Raw)
-**	AdRiceLL(Sk) 0..255: Raw Symbols (STF2)
-*  AdRiceLL(Lk): Length (Len)
-**    0=No Run/EOB
-**    >0=Length
-***      AdRiceLL(Dk): Distance(Dist)
-
-* (Raw==0) && (Len==0): EOB
-**  No distance is encoded.
-* (Raw!=0) && (Len==0): No Match
-* (Len!=0): Match
-**  Len gives the number of bytes, with a minimum match of 3.
-***    (Len==1), Reuse last Length
-***    (Len==2), Special (Dist==Tag)
-**  Dist gives the distance in the sliding window.
-***    If (Dist==0), Reuse last dist.
-
-
-Bits are encoded in this format in MSB first order.
-
-LZ Control
-* Low 3 bits give a version.
-** Ver=0 uses AdRiceDC
-** Ver=1 uses AdRiceLL
-
-STF2: Swap Towards Front
-* Symbol encoded as an index (its current position in the STF list)
-* Encoded symbol swaps places with symbol at ((I*7)/8).
-
-Rice(Rk):
-* Q bit unary code prefix (1 bits terminated by 0).
-** Value is the number of 1 bits.
-* Followed by a Rk bit suffix.
-
-AdRice(Rk):
-* Adjusts Rk based on Q
-** Q=0: Rk=(Rk>0)?(Rk-1):0
-** Q=1: Rk=Rk
-** Q=2/3: Rk=Rk+1
-** Q=4..7: Rk=Rk+2
-* Values for Rk are kept clamped to a range of 0..15
-
-AdRiceDC(Rk):
-* Special case if Q prefix sufficiently long.
-* This case, if Q>=(8+Rk)
-** J=Q-(7+Rk)
-** Suffix is J*(5+Rk) bits.
-** Rk=Rk+2*J.
-
-AdRiceLL(Rk):
-* Special case if Q>=8
-** J=Q-8
-** Suffix is 5+J*3 bits.
-** Rk=Rk+3+J.
-
-QExpBase(Rk)
-* Q bit unary prefix
-* Suffix is (Q+1)*Rk bits.
-
 
 === Chunk/Region Format ===
 
@@ -207,6 +126,91 @@ Region:
 **  10=Alloc Data
 **  11=Reserved
 * Each cell is 64 bytes.
+
+
+=== Chunk LZ ===
+
+Chunk payload data will be compressed with an entropy-coded LZ77 variant.
+Each run will encode the number of raw bytes (raw symbols), followed by the match length and distance.
+
+ChunkLZ data may not exceed the allowed number of bytes for the payload.
+
+It may encode less than the allowed byte count (for incomplete payloads), in which case any remaining 
+bytes are to be zeroed.
+
+ChunkLZ data is always terminated with an EOB.
+
+Initial values (reset for each LZ encoded payload):
+* Rk=4, Sk=4, Lk=4, Dk=4;
+* Last Length/Distance=Undefined
+
+Organized as a series of runs following this pattern (Ver 0):
+*  AdRiceDC(Rk) Number of Raw Symbols (Raw)
+**	AdRiceDC(Sk) 0..255: Raw Symbols (STF2)
+*  AdRiceDC(Lk): Length (Len)
+**    0=No Run/EOB
+**    >0=Length
+***      AdRiceDC(Dk): Distance(Dist)
+
+Organized as a series of runs following this pattern (Ver 1):
+*  AdRiceLL(Rk) Number of Raw Symbols (Raw)
+**	AdRiceLL(Sk) 0..255: Raw Symbols (STF2)
+*  AdRiceLL(Lk): Length (Len)
+**    0=No Run/EOB
+**    >0=Length
+***      AdRiceLL(Dk): Distance(Dist)
+
+* (Raw==0) && (Len==0): EOB
+**  No distance is encoded.
+* (Raw!=0) && (Len==0): No Match
+* (Len!=0): Match
+**  Len gives the number of bytes, with a minimum match of 3.
+***    (Len==1), Reuse last Length
+***    (Len==2), Special (Dist==Tag)
+**  Dist gives the distance in the sliding window.
+***    If (Dist==0), Reuse last dist.
+
+
+Bits are encoded in this format in MSB first order.
+
+LZ Control
+* Low 3 bits give a version.
+** Ver=0 uses AdRiceDC
+** Ver=1 uses AdRiceLL
+
+STF2: Swap Towards Front
+* Symbol encoded as an index (its current position in the STF list)
+* Encoded symbol swaps places with symbol at ((I*7)/8).
+
+Rice(Rk):
+* Q bit unary code prefix (1 bits terminated by 0).
+** Value is the number of 1 bits.
+* Followed by a Rk bit suffix.
+
+AdRice(Rk):
+* Adjusts Rk based on Q
+** Q=0: Rk=(Rk>0)?(Rk-1):0
+** Q=1: Rk=Rk
+** Q=2/3: Rk=Rk+1
+** Q=4..7: Rk=Rk+2
+* Values for Rk are kept clamped to a range of 0..15
+
+AdRiceDC(Rk):
+* Special case if Q prefix sufficiently long.
+* This case, if Q>=(8+Rk)
+** J=Q-(7+Rk)
+** Suffix is J*(5+Rk) bits.
+** Rk=Rk+2*J.
+
+AdRiceLL(Rk):
+* Special case if Q>=8
+** J=Q-8
+** Suffix is 5+J*3 bits.
+** Rk=Rk+3+J.
+
+QExpBase(Rk)
+* Q bit unary prefix
+* Suffix is (Q+1)*Rk bits.
 
 
 === Texture Chunk Rendering (Hypothetical) ===
