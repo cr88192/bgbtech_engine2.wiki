@@ -4,8 +4,9 @@ Regions:
 ** Each block is 1 meter.
 * Regions are organized into a 3D grid, up to 4096x4096x256
 ** Maximum theoretical world size is thus 1024km x 1024km x 64km
-* Voxel/Block Type IDs are assigned per-world, and are mapped to a name.
+* Voxel/Block Type IDs are assigned per-world, and are mapped to a block name.
 ** There may be up to 4096 Type IDs, each with 4 mode bits.
+** As a result, exact block IDs are world specific.
 * Chunks don't store a 3D grid of voxels directly, but instead use an index.
 ** The index may be 4, 8, or 12 bits.
 ** There are typically far fewer than the maximum number of unique blocks, so using an index saves space.
@@ -123,13 +124,19 @@ AdRiceLL(Rk):
 ** Suffix is 5+J*3 bits.
 ** Rk=Rk+3+J.
 
+QExpBase(Rk)
+* Q bit unary prefix
+* Suffix is (Q+1)*Rk bits.
 
 
 === Chunk/Region Format ===
 
 Chunk Format
 *  E4, Word24, 'CHK0'
-**    Context Data (E1 tag containing a coded bitstream)
+**    Context Data (0xE1 or 0xE2 tag containing a coded bitstream)
+
+Chunk data is encoded inside of a bitstream.
+A single bitstream is used for a given chunk.
 
 Tag Rice(3)
 *  0: End of Chunk
@@ -158,16 +165,25 @@ Tag Rice(3)
 **    Planes are laid out in order.
 **    Data for one plane for all blocks will precede that for the next plane.
 
+* Parameters:
+**  1=Chunk Flags
+**  2=LZ Control
 
-Parameters:
-*  1=Chunk Flags
-*  2=LZ Control
-
+TLV Format:
+* 0xE0, End Of Data
+* 0xE1, length:WORD24, data:BYTE[length-4]
+* 0xE2, length:BYTE, data:BYTE[length-2]
+* 0xE3, length:WORD24, tag:TWOCC, data:BYTE[length-6]
+* 0xE4, length:WORD24, tag:FOURCC, data:BYTE[length-8]
+* 0xE5, length:BYTE, tag:TWOCC, data:BYTE[length-4]
+* 0xE6, length:WORD56, tag:FOURCC, data:BYTE[length-12]
 
 Region:
 * E4, Word24, 'RGN0'
 **  Region Header
 **  E4, Word24, 'OFS4'
+**  Generally the first 256kB or so is reserved for a header.
+*** This header is a collection of TLV members which apply to the region as a whole.
 
 * 'OFS4': Chunk offsets as 32-bit words.
 * 'OFS3': Chunk offsets as 24-bit words.
@@ -185,11 +201,10 @@ Region:
 **  01=Alloc Head
 **  10=Alloc Data
 **  11=Reserved
+* Each cell is 64 bytes.
 
-Each cell is 64 bytes.
 
-
-=== Texture Chunk Rendering (idea) ===
+=== Texture Chunk Rendering (Hypothetical) ===
 
 Not strictly an original idea.
 
