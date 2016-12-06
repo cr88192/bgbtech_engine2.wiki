@@ -154,7 +154,7 @@ Organized as a series of runs following this pattern (Ver 0):
 
 Organized as a series of runs following this pattern (Ver 1/2):
 *  AdRiceLL(Rk) Number of Raw Symbols (Raw)
-**	AdRiceLL(Sk) 0..255: Raw Symbols (STF2 for Ver 1, STF3 for Ver2)
+**	AdRiceLL(Sk) 0..255: Raw Symbols (STF2 for Ver 1, SMTF3 for Ver 2)
 *  AdRiceLL(Lk): Length (Len)
 **    0=No Run/EOB
 **    >0=Length
@@ -178,14 +178,20 @@ LZ Control
 * Low 3 bits give a version.
 ** Ver=0 uses AdRiceDC
 ** Ver=1 uses AdRiceLL
-** Ver=2 uses a modified STF and distance coding.
+** Ver=2 uses SMTF3 for symbols and AdExp2Rice for distance coding.
 
 STF2: Swap Towards Front
 * Symbol encoded as an index (its current position in the STF list)
 * Encoded symbol swaps places with symbol at ((I*7)/8).
 
-STF3: Swap Towards Front
+STF3: Swap Towards Front 3
 * Similar to STF2, but uses the function (I*(57344-I*68))/65536
+
+SMTF3: Swap or Move Towards Front
+* If I<72
+** Similar to STF3, but uses the function (I*(57344-I*72))/65536
+* If I>=72
+** Swap I with -1 and rotate space back 1 position.
 
 Rice(Rk):
 * Q bit unary code prefix (1 bits terminated by 0).
