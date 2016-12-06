@@ -178,6 +178,7 @@ LZ Control
 * Low 3 bits give a version.
 ** Ver=0 uses AdRiceDC
 ** Ver=1 uses AdRiceLL
+** Ver=2 uses a modified STF and distance coding.
 
 STF2: Swap Towards Front
 * Symbol encoded as an index (its current position in the STF list)
