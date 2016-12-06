@@ -152,13 +152,14 @@ Organized as a series of runs following this pattern (Ver 0):
 **    >0=Length
 ***      AdRiceDC(Dk): Distance(Dist)
 
-Organized as a series of runs following this pattern (Ver 1):
+Organized as a series of runs following this pattern (Ver 1/2):
 *  AdRiceLL(Rk) Number of Raw Symbols (Raw)
-**	AdRiceLL(Sk) 0..255: Raw Symbols (STF2)
+**	AdRiceLL(Sk) 0..255: Raw Symbols (STF2 for Ver 1, STF3 for Ver2)
 *  AdRiceLL(Lk): Length (Len)
 **    0=No Run/EOB
 **    >0=Length
-***      AdRiceLL(Dk): Distance(Dist)
+***      AdRiceLL(Dk): Distance(Dist, Ver 1)
+***      AdExp2Rice(Dk): Distance(Dist, Ver 2)
 
 * (Raw==0) && (Len==0): EOB
 **  No distance is encoded.
@@ -181,6 +182,9 @@ LZ Control
 STF2: Swap Towards Front
 * Symbol encoded as an index (its current position in the STF list)
 * Encoded symbol swaps places with symbol at ((I*7)/8).
+
+STF3: Swap Towards Front
+* Similar to STF2, but uses the function (I*(57344-I*68))/65536
 
 Rice(Rk):
 * Q bit unary code prefix (1 bits terminated by 0).
@@ -212,6 +216,17 @@ QExpBase(Rk)
 * Q bit unary prefix
 * Suffix is (Q+1)*Rk bits.
 
+AdExp2Rice(Rk)
+* Consists of a prefix and a suffix.
+* Prefix is encoded as AdRiceLL.
+* Suffix is 0 or more extra bits.
+* Prefix, Extra, Range
+** 0..15, 0, 0..15
+** 16..23, 1, 16..31
+** 24..31, 2, 32..63
+** 32..39, 3, 64..127
+** 40..47, 4, 128..255
+** ...
 
 === Texture Chunk Rendering (Hypothetical) ===
 
