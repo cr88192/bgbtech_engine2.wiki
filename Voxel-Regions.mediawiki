@@ -184,14 +184,11 @@ STF2: Swap Towards Front
 * Symbol encoded as an index (its current position in the STF list)
 * Encoded symbol swaps places with symbol at ((I*7)/8).
 
-STF3: Swap Towards Front 3
-* Similar to STF2, but uses the function (I*(57344-I*68))/65536
-
 SMTF3: Swap or Move Towards Front
 * If I<72
-** Similar to STF3, but uses the function (I*(57344-I*72))/65536
+** Similar to STF2, but uses the function (I*(57344-I*72))/65536
 * If I>=72
-** Swap I with -1 and rotate space back 1 position.
+** Swap I with 255 and rotate space back 1 position (so that the old 255 is the new 0).
 
 Rice(Rk):
 * Q bit unary code prefix (1 bits terminated by 0).
