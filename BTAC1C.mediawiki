@@ -7,6 +7,8 @@ If used, it will reuse the RIFF WAVE format:
 * With extensions, it will use a different tag (wFormatTag=0x7B1C).
 
 
+=== General Block Format ===
+
 Simple Case:
 * Block coded as IMA ADPCM (Mono)
 ** init:WORD    //Initial Predictor
