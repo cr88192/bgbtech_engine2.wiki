@@ -10,12 +10,12 @@ If used, it will reuse the RIFF WAVE format:
 === General Block Format ===
 
 Simple Case:
-* Block coded as IMA ADPCM (Mono)
+* Block coded as in IMA ADPCM (Mono)
 ** init:WORD    //Initial Predictor
 ** step:BYTE    //Initial Step
 ** pfcn:BYTE    //0 or Predictor Function
 ** data:BYTE[]  //4 bits/sample
-* Block coded as IMA ADPCM (Stereo)
+* Block coded as in IMA ADPCM (Stereo)
 ** init_l:WORD  //Left Initial Predictor
 ** step_l:BYTE  //Left Initial Step
 ** pfcn_l:BYTE  //0 or Predictor Function
@@ -50,19 +50,22 @@ Step (Right/Side):
 * 217..255: Reserved
 
 In mono samples, BTAC1C will use the same base format as IMA ADPCM.
-* Stereo blocks or extensions may not be used in Mono mode.
+* Stereo blocks or stereo extensions may not be used in Mono mode.
 
 
-BTAC1C will impose a constraint over IMA ADPCM that both the storage block and logical sample block are to be power of 2 sizes.
+BTAC1C will impose a constraint over normal ADPCM that both the storage block and logical sample block are to be power of 2 sizes.
+
 The storage block will be a power-of-2 size, but will only encode 2^N-8 samples. Every 2^(N-3) samples, there will be a missing sample. During decoding, these missing samples are to be filled in with the average of the 2 adjacent samples (or a duplicate of the prior sample for the last sample).
 
 The result will be that the recording will be slightly shorter if decoded as normal ADPCM than as BTAC1C.
 
 Example, a block will be 512 bytes, and will encode 1016 samples. A filler sample will be inserted every 128 samples for this block size.
 
-For split stereo blocks (in extended mode), similarly samples will be either doubled or averaged to make up for the 2x difference in effective sample rate. In extended stereo mode, the block will encode 2^N-16 samples (rather than 2^N-8), as a result 16 pad samples are inserted per block.
+For split stereo blocks (in BTAC1C mode), similarly samples will be either doubled or averaged to make up for the 2x difference in effective sample rate. 
 
-For split stereo blocks (in IMA ADPCM mode), then the stereo data is at the normal sample rate (and 8 samples are inserted).
+In extended stereo mode, the block will encode 2^N-16 samples (rather than 2^N-8), as a result 16 logical pad samples are inserted per block.
+
+For split stereo blocks (in ADPCM mode), then the stereo data is at the normal sample rate (and 8 logical samples are inserted).
 
 
 BTAC1C WAVEFORMATEX
@@ -122,7 +125,9 @@ The low 4 bits of the reserved/pfcn byte are used as a predictor:
 * 4=(A+B)-(C+D)/2
 * 5=(3*(A+B)-(C+D))/4
 * 6=(5*(A+B)-(C+D))/8
-* 7=3*A-3*B+C
+* / 7=3*A-3*B+C
+* / 7=(18*A-4*B+3*C-2*D+1*E)/16
+* 7=(72*A-16*B+12*C-8*D+5*E-3*F+3*G-1*H)/64
 * 8=(2*(A+B+C+D)-(E+F+G+H))/4
 * 9=(3*(A+B+C+D)-(E+F+G+H))/8
 * 10=(5*(A+B+C+D)-(E+F+G+H))/16
