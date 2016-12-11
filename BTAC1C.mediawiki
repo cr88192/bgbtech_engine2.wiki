@@ -128,8 +128,10 @@ The low 4 bits of the reserved/pfcn byte are used as a predictor:
 * / 7=3*A-3*B+C
 * / 7=(18*A-4*B+3*C-2*D+1*E)/16
 * 7=(72*A-16*B+12*C-8*D+5*E-3*F+3*G-1*H)/64
-* 8=(2*(A+B+C+D)-(E+F+G+H))/4
-* 9=(3*(A+B+C+D)-(E+F+G+H))/8
+* / 8=(2*(A+B+C+D)-(E+F+G+H))/4
+* 8=(76*A-17*B+10*C-7*D+5*E-4*F+4*G-3*H)/64
+* / 9=(3*(A+B+C+D)-(E+F+G+H))/8
+* 9=(18*A-4*B+3*C-2*D+1*E)/16
 * 10=(5*(A+B+C+D)-(E+F+G+H))/16
 * 11=(A+B+C+D+E+F+G+H)/8
 * 12-15=One of 4 filters given in the WAVEFORMATEX.
@@ -145,7 +147,7 @@ For joint-stereo resv_c and resv_s will be used.
 
 
 
-=== Possible Ext: Sub-Range Interpolation (Mono and Mono as Stereo) ===
+=== (Drop) Possible Ext: Sub-Range Interpolation (Mono and Mono as Stereo) ===
 
 ( Tested: Generally failed, average worse quality than baseline ADPCM )
 
