@@ -19,11 +19,11 @@ Scope Levels:
 * Class
 * Function/Method
 * Lexical
-* Possible:
-** Dynamic/TLS
-*** Dynamic bindings will only be visible if the declaration is in-scope.
-** A static subset of delegate scope.
-*** Will only see into statically visible bindings.
+* Dynamic/TLS
+** Dynamic bindings will only be visible if the declaration is in-scope.
+
+** / A static subset of delegate scope.
+*** / Will only see into statically visible bindings.
 
 
 Objects
@@ -79,9 +79,15 @@ Integer types will be fixed size twos complement types.
 ** double, 64-bit IEEE binary64
 ** float128, 128-bit IEEE binary128
 ** float16, 16-bit IEEE half-float
-
+* Vector
+** FComplex, DComplex
+** Vec2f, Vec3f, Vec4f, Vec2d
+** Quatf
 
 SmallInt types will implicitly promote to int in operations. If the destination is a wider type, then the types will implicitly promote to the wider type. This promotion will happen prior to performing arithmetic operations, and may be applied recursively.
+
+Note that the expression will promote after performing the operation if the early promotion would lead to a type error or adversely effect the result.
+
 
 Example:
  int i, j, k;
@@ -90,6 +96,8 @@ Example:
 The values for i and j will promote to long prior to adding the values.
 
 For signed integer types, a right-shift operation will implicitly sign-extend the value. Shifts larger than the size of the type will behave as if they were done via multiple shifts less than the size of the type.
+
+Masking a shift may be recognized as a special case, for example (i>>(j&31)) will indicate the use of a mod32 shift operation.
 
 A partial exception is operations between int and uint, which are to implicitly promote to long if the destination is SmallLong. If the destination is SmallInt, then it will promote to int.
 
@@ -131,14 +139,23 @@ The native endianess for numbers is undefined.
  	Caller also needs to use &.
  <nowiki> </nowiki>    Passing a variable without an & operator is an error.
  
- var x:int;					//int variable (alternate)
- var arr:int[];				//int array alternate
+/ var x:int;					//int variable (alternate)
+/ var arr:int[];				//int array alternate
  
  void someMethod(int x, int y) { ... }	//method
  var fn=function(int x, int y):void { ... }		//closure
 
 
-==== Lists ====
+If a function argument list ends with ..., then the function will accept a variable number of arguments.
+
+ void someVarArgMethod(int x, int y, ...args) { ... }	//method
+
+Where args is the name of the arguments list, which is seen by the function as an array of variant.
+
+Named arguments may be given as "name: value", which will be expressed in a variable argument list as the name (as a keyword), followed by the value.
+
+
+==== Lists (Dropped) ====
 
 Lists will be a special type and will be implicitly variant.
 They will consist of chains of 'cons cells' each of which contains a member known as 'car' and another known as 'cdr'. The lists will be formed by linking them end-to-end via 'cdr', with the 'car' member existing primarily to hold the value. Alternatively, these fields may be accessed as 'a' or 'd', and by sequences of 'a' and 'd'.
@@ -202,6 +219,12 @@ Objects may be created using a type suffix.
 
 This will allocate an object of the specified type and initialize the fields to the default values.
 
+Possible:
+  Foo obj={x: 3, y: 4}:Foo(...);
+
+Which creates an object instance, initializes the fields, and then calls the constructor.
+
+
 ==== Tail Position ====
 
 For functions/methods which don't return void, a special rule will apply to the last statement of the block. The last statement may be an expression (without a semicolon) which will be evaluated as if it were part of a return statement.
@@ -231,6 +254,18 @@ Naturally, the scope visibility will be in lexical order.
 Dynamic variables may exist, but will be visible in terms of their declaration with the lexical context (a dynamic variable with no declaration within the lexically visible scope may not be accessed).
 
 However, with dynamic variables, their bound address will depend on the current call-frame. Similarly, each thread will have its own copies of each dynamic variable. For sake of this language, dynamic variables and Thread-Local-Storage will be regarded as equivalent.
+
+
+Closures will have one of several sub-variants:
+* Inner Functions
+** Declared as a function.
+** Will naturally have a lifetime limited to the parent scope.
+* Closure Expressions ('function')
+** Will normally make a copy of any captured bindings.
+** Lifetime will be unbounded.
+*** These are not automatically reclaimed, and delete may be needed for them.
+* Temporary Closure Expressions ('function!')
+** Will have a lifetime limited to the parent scope.
 
 
 ==== Method and Field Namespaces ====
@@ -263,6 +298,11 @@ Casting a value to a given type will sign or zero extend the value to be consist
 Integer operations may not promote to a floating-point type unless one or both operands are floating point. Mixing an integer and floating point type is to promote to double.
 
 
+Float and Double will have some builtin properties:
+* sin, cos, tan, rcp, sqrt, ssqrt, abs, log, exp, floor, ceil
+** These compute the associated mathematical function on the type.
+** The ssqrt operation returns a sign-folded sqrt (x>=0)?sqrt(x):-sqrt(-x).
+
 
 === String/Array/Pointer Operators ===
 
@@ -288,11 +328,17 @@ Pointer conversions are to require casts. The compiler should not allow implicit
 The VM is may check and throw for memory accesses outside the bounds of the pointed-to memory region. Memory accesses via pointers are to be bounds-checked by the VM (for pointers produced within the scope of the VM). Accessing a variable outside the allowed range is to throw an exception.
 
 
-The '&' unary operator may be used to gain a pointer to a variable. The pointer type is to be the same as that of the variable. The results of the operation are undefined if a variable is accessed as a different type from that of the variable. However, like with other memory objects, the VM should not allow operations outside the bounds of the memory covered by this variable.
+The '&' unary operator may be used to gain a pointer or reference to a variable. The pointer type is to be the same as that of the variable. The results of the operation are undefined if a variable is accessed as a different type from that of the variable. However, like with other memory objects, the VM should not allow operations outside the bounds of the memory covered by this variable.
 
 The '*' unary operator may access the first element of an array or string. In most respects, '*expr' will be regarded as equivalent to 'expr[0]'.
 
 Literal strings will be constant and immutable.
+
+
+Many types will possess a built-in 'toString' property which will convert the type to a string-based serialization.
+
+The string will posess several built-in properties for parsing strings:
+* toInt, toUInt, toLong, toULong, toFloat, toDouble.
 
 
 === Object/Array Lifetime ===
@@ -310,9 +356,46 @@ Likewise:
 ** Creates an array with a bounded lifespan.
 * type[] arr=[X, Y, Z];
 ** Creates an array with initialized contents.
-* type[] arr=const [X, Y, Z];
+
+* / type[] arr=const [X, Y, Z];
 ** Creates an array initialized to an immutable constant array.
 ** Attempts to modify the array's contents are to throw an exception.
+
+/ Objects may be allocated inside of "memory regions", at which point the lifetime of the object will be bound to that of the region it was allocated from. Once a region is destroyed, all objects existing within that region will be destroyed.
+
+
+=== Exceptions and Continuations ===
+
+Exceptions will use a try/catch/finally setup.
+
+ try {
+    body...
+ }catch(Exception ex)
+ {
+    handle...
+ }finally
+ {
+    cleanup...
+ }
+
+Throwing an exception within a try block will cause any exception handlers to be checked, and failing being handled, the finally block is executed (if present) and the exception is rethrown.
+
+If no exception is thrown, then control passes from the try block to the finally block (if present), and then to any following statements.
+
+If a thrown exception is caught, then afterwards control passes to the finally block, and then on to subsequent statements.
+
+
+A form of exit-only continuations will be allowed.
+
+ let_escape(var-def)
+ {
+    body...
+ }
+
+Within body, var will be initialized to an escape continuation.
+Throwing this continuation will send control to the statement following the body (skipping over any additional statements). The escape continuation may not be used outside the enclosed block.
+
+As with exceptions, this may be used across multiple functions. However, a thrown continuation may not be caught. Like with exceptions, any finally blocks are to be executed in the process of unwinding.
 
 
 === Tokens ===
@@ -328,6 +411,7 @@ Integer:
 * Numbers will begin with a digit.
 * An '0x' prefix will denote a hexadecimal number.
 * An '0' or '0c' prefix will denote octal.
+** Use of the '0' prefix may is deprecated.
 * An '0b' prefix will denote binary.
 * An '0d' prefix will denote decimal.
 ** Decimal will be the default number base.
@@ -369,9 +453,10 @@ PackageStatement:
 Declaration:
 * ( ''modifier'' * ) ''typeexpression'' ''declname'' ( '=' ''expression'' ) ';'
 * ( ''modifier'' * ) ''typeexpression'' ''declname'' '''(''' ''argslist'' ''')''' ''block''
+
 * ( ''modifier'' * ) '''var''' ''declname'' ( : ''typeexpression'' ) ( '=' ''expression'' ) ';'
 * ( ''modifier'' * ) '''function''' ''declname'' '''(''' ''argslist'' ''')''' ( : ''typeexpression'' ) ''block''
-
+** May formally drop, TBD
 
 Block:
 * ''BlockStatement''
@@ -394,6 +479,7 @@ BlockStatement:
 * ''identifier'' ':'
 ** Label
 * '''try''' ''block'' ( '''catch''' '''(''' ''args'' ''')''' ''catch-block'' )* ( '''finally''' ''final-block'' )
+* '''let_escape''' '''(''' ''var'' ''')''' ''body''
 * ''statement'' ';'
 
 Statement:
@@ -404,7 +490,7 @@ Statement:
 * '''goto''' ''label''
 * '''return''' ''expression''
 * '''throw''' ''expression''
-* ''expression'' ';'
+* ''expression''
 
 ExpressionLiteral:
 * #identifier
@@ -417,27 +503,58 @@ ExpressionLiteral:
 ** Identifier
 * #:"identifier"
 ** Keyword
+
 * "chars"
 ** String Literal
+** String literals placed end-to-end will be appended into a longer string.
+
 * 'char'
 ** Character Literal
+** A char literal with multiple chars will be interpreted as a charcode.
+*** Result will be an int or long with the characters in little-endian order.
+
 * ''integer'' ( ''typesuffix'' )
 * ''real'' ( ''typesuffix'' )
+** Number Literal
+
 * ''name''
+** Identifier
+
 * """ ... """
 ** Large String
+** If opening quote is on its own line
+*** Preceding whitespace is removed from subsequent lines.
+** '\' followed by a linebreak will omit the linebreak.
+** '\' followed by """ will escape the triple quote.
+
 * '''{''' ( ''name'' ''':''' ''value'' ( ''',''' ) )* '''}''' ( ''':''' ''type'' )
 ** Dynamic Object
-* [ ''exprlist'' ] ( ''':''' ''type'' )
+
+* '''[''' ''exprlist'' ''']''' ( ''':''' ''type'' )
+* '''[''' ''exprlist'' ''']''' ( ''suffix'' )
 ** Array
-* '''#{''' exprlist '''}'''
-** List
+
+* / '''#{''' exprlist '''}'''
+** List (Dropped)
+
 * '''(''' ''Expression'' ''')'''
 ** Parenthesized Expression
+
+* '''#[''' ''exprlist'' ''']''' ( ''':''' ''type'' )
+* '''#[''' ''exprlist'' ''']''' ( ''suffix'' )
+** Numeric Vector
+
 * '''function''' ( ''name'' ) '''(''' ''argslist '' ''')''' ( ''':''' ''type'' ) ''body''
 ** Closure
+
 * '''new''' ''typeexpression'' ( '''(''' ''argslist'' ''')''' )
-* '''delete''' ''expression''
+** Create new object instance or array (Main Heap).
+
+* / ''regionexpr'' '''.new''' ''typeexpression'' ( '''(''' ''argslist'' ''')''' )
+** Create new object instance or array (Region Allocator).
+** Note: May be absent if implementation lacks region allocation.
+
+* '''delete''' ''exprlist''
 * '''sizeof''' ''expression''
 
 OperatorPrecedence:
@@ -450,6 +567,8 @@ OperatorPrecedence:
 ** ''postfix'' '''.''' ''ExpressionLiteral''
 ** ''postfix'' '''->''' ''ExpressionLiteral''
 ** ''ExpressionLiteral''
+* cast:
+** '''(''' ''TypeExpression'' ''')''' ''postfix''
 * unary:
 ** '''++''' ''unary''
 ** '''--''' ''unary''
@@ -459,16 +578,19 @@ OperatorPrecedence:
 ** '''!''' ''unary''
 ** '''*''' ''unary''
 ** '''&''' ''unary''
-** ''postfix''
+** ''cast''
 * muldiv: '''*''', '''/''', '''%'''
 ** ''muldiv'' ''op'' ''unary''
 ** ''unary''
 * addsub: '''+''', '''-'''
 ** ''addsub'' ''op'' ''muldiv''
 ** ''muldiv''
-* shlr: &lt;&lt;, &gt;&gt;, &gt;&gt;&gt;
-** ''shlr'' ''op'' ''addsub''
+* bitop: '''&''', '''|''', '''^'''
+** ''bitop'' ''op'' ''addsub''
 ** ''addsub''
+* shlr: &lt;&lt;, &gt;&gt;, &gt;&gt;&gt;
+** ''shlr'' ''op'' ''bitop''
+** ''bitop''
 * relcmp: &lt;, &gt;, &lt;=, &gt;=, '''in''', '''instanceof''', '''is''', '''as''', '''as!'''
 ** ''relcmp'' ''op'' ''shlr''
 ** ''relcmp'' '''is''' ''typeexpression''
@@ -485,12 +607,9 @@ OperatorPrecedence:
 * eqcmp: '''==''', '''!=''', '''===''', '''!=='''
 ** ''eqcmp'' ''op'' ''relcmp''
 ** ''relcmp''
-* bitop: '''&''', '''|''', '''^'''
-** ''bitop'' ''op'' ''eqcmp''
-** ''eqcmp''
 * logop: '''&&''', '''||'''
-** ''logop'' ''op'' ''bitop''
-** ''bitop''
+** ''logop'' ''op'' ''eqcmp''
+** ''eqcmp''
 * tern: ?:
 ** ''logop'' '''?''' ''tern'' ''':''' ''tern''
 ** ''logop''
@@ -522,15 +641,22 @@ Literal Type Suffix:
 * SS, Signed Short
 * US, Unsigned Short
 * W, Char
+* Q, Quaternion (for vectors)
+** Q, Float128 (for numbers)
+* J, Complex (Vector), Imaginary (Number)
+** JF, Complex Float, Imaginary Float
+** JD, Complex Double, Imaginary Double
 
 
 Modifier:
 * '''abstract'''
 ** Class: May not be directly instantiated.
 ** Method: To be supplied by a derived class.
+
 * '''async'''
 ** Method: Calls will be non-blocking.
 ** Block/Statement: Will execute asynchronously.
+
 * '''const'''
 ** Variable:
 *** Value types will be constant and immutable.
@@ -538,99 +664,141 @@ Modifier:
 **** However, the variable itself may still be modifiable.
 ** Expression: Expression's value should be precomputed and immutable.
 *** Used with arrays/lists to indicate arrays with immutable contents.
+
 * '''delegate'''
 ** Variable: Contained bindings may be seen from the containing scope.
 ** Import: Contents of the imported package will also be visible to those who import the current package.
+
 * '''dynamic'''
 ** Class: Class layout may be extended at run-time.
 ** Variable: Use dynamic scoping.
+
 * '''extern'''
 ** Import: Indicates modules that should be loaded.
+
 * '''final'''
 ** Class: May not be inherited from.
 ** Method: May not be overriden.
 ** Variable: is immutable.
 *** Final instance variables may be modified in constructors.
+
+* '''inline'''
+** Function: Compiler or VM should inline this function.
+
 * '''native'''
 ** Package: Indicates contents to be exported to native code.
 ** Import: Indicates external libraries to be imported.
 ** Struct: Indicates struct may be shared with native code.
 ** Function: Indicates a function to be imported/exported.
+
 * '''private'''
 ** Declaration may only be used within the current scope.
+
 * '''protected'''
 ** Declaration may only be used within the current scope, or from derived scope.
+
 * '''public'''
 ** Declaration may be seen anywhere.
+
 * '''static'''
 ** Method: Is tied to the class, rather than an instance.
 ** Class Variable: Holds value with the class, shared between instances.
 ** Local Variable: Values remains between invocations.
+
 * '''synchronized'''
 ** Method: Object is locked for the execution of this method.
 ** Block: Will be a critical section.
+
 * '''typedef'''
 ** Variable: Declares an alias for a given type.
 ** Method: Declares an type representing the method's signature.
-* '''virtual'''
-** Method: VM is to allow this method to be overriden.
-*** A derived class may not override a method unless the original is virtual.
-*** Within a chain of overriden classes, the virtual may be implicit.
-*** '''final''' will override '''virtual'''
+
 * '''volatile'''
 ** Indicates that the variable may be modified asynchronously.
 ** This causes changes to a variable to be immediately visible between threads.
 ** Other variables may have their values cached temporarily.
 
-Special Number Modifiers
+Special Number Modifiers (Possible)
 * '''ltlendian'''
 ** Number is little endian.
 ** This modifier will only apply to struct members.
 * '''bigendian'''
 ** Number is big endian.
 ** This modifier will only apply to struct members.
-* '''saturate'''
+
+* / '''saturate'''
 ** Number uses saturating arithmetic.
 ** Number will implicitly clamp to the normal range for the type.
-** '''saturate(''' ''min'', ''max'' ''')'''
+** / '''saturate(''' ''min'', ''max'' ''')'''
 *** Define the minimum and maximum values for clamping.
 *** Will add an implicit range clamp when values are stored, with clamps narrower than the range of the type.
 *** This will not have an effect on the results of intermediate calculations.
+
 
 TypeName:
 * ''qname''
 ** ''classname''
 ** ''structname''
+
 * '''int''' (32-bit, signed)
 ** '''uint''' (32-bit, unsigned)
+
 * '''long''' (64-bit, unsigned)
 ** '''ulong''' (64-bit, unsigned)
+
 * '''nlong''' (32/64-bit)
 ** '''unlong''' (32/64-bit, unsigned)
 ** Size of nlong and unlong will depend on the native C 'long' type for the target.
 ** This need not necessarily be the size of a pointer.
+
 * '''float''' (32-bit)
 * '''double''' (64-bit)
 * '''byte''' (8-bit)
 ** '''sbyte''' (8-bit, signed)
+
 * '''short''' (16-bit, signed)
 ** '''ushort''' (16-bit, unsigned)
+
 * '''char''' (16-bit, unsigned)
 ** '''char8''' (8-bit, unsigned)
 ** '''char16''' (16-bit, unsigned)
 ** '''char32''' (32-bit, signed)
+
 * '''void'''
 * '''variant'''
 ** Dynamically typed value.
 
+* 64-bit vector types
+** '''vec2f'''
+** '''fcomplex'''
+
+* 128-bit types
+** '''int128'''
+** '''uint128'''
+** '''float128'''
+** '''vec2d'''
+** '''vec3f'''
+** '''vec4f'''
+** '''dcomplex'''
+** '''quatf'''
+** '''vec3xf'''
+
+* Shorthands
+** '''vec2''' maps to '''vec2d'''
+** '''vec3''' maps to '''vec3xf'''
+** '''vec4''' maps to '''vec4f'''
+** '''quat''' maps to '''quatf'''
 
 TypeExpression:
 * ''typename''
 ** QName identifying a class, struct, or typedef.
+
 * '''*''' ''typeexpression''
 ** Pointer to a type.
+
 * '''&''' ''typeexpression''
 ** Reference to a type.
+
 * ''typeexpression'' '[' ']'
 * ''typeexpression'' '[' ''size'' ']'
-* '''typeof''' ''expression''
+* / '''typeof''' ''expression''
