@@ -13,12 +13,26 @@ Region LZ
 * 0xE1 Marker for compressed data.
 * ~ 20: Compressed Data
 
+Magic:
+* 0xE4
+* WORD24 hsize;  //header size
+* FOURCC fcc='RGLZ';  //RGLZ magic
+
+E1 Marker:
+* 0xE1
+* WORD24 csize;
+
+Future header size may differ, but for now is given as 16. Sizes will include the marker bytes.
+
+Values in this header are given in big-endian byte order.
+
+
 === FeLz32 ===
 
 FELZ32: LZ in terms of 32-bit DWORDs
 
 Structure consists of Tag DWORDs followed by runs of zero or more literal DWORDs.
-The DWORDs for this format are stored in little-endian ordering.
+The DWORDs for this compression format are stored in little-endian ordering.
 
 Tag:
 * Bits  0..15: md, Match Distance (DWORDs)
@@ -40,7 +54,7 @@ Cases:
 Distance is in terms of how many DWORDs back the match is relative to the current output position. The distance for a match may not be 0.
 
 Align is relative to this position, and indicates how many bytes forward the match is.
-* Distance=1 byte: md=1, al=3
+* Distance=1 byte : md=1, al=3
 * Distance=2 bytes: md=1, al=2
 * Distance=3 bytes: md=1, al=1
 * Distance=4 bytes: md=1, al=0 (1 DWORD)
