@@ -23,6 +23,17 @@ Triangle:
 * V1:WORD
 * V2:WORD
 
-E4,'VECS'
-E4,'TRIS'
-__
+Mesh:
+* Name:WORD		//name for mesh
+* Mat:WORD		//material name for mesh
+* Tris:WORD		//First Triangle
+* nTris:WORD	//Number of Triangles
+
+File
+* E4,'BMD0'
+
+Chunks
+* E4,'STRS'		//Strings Table
+* E4,'VECS'		//Vertices
+* E4,'TRIS'		//Triangles
+* E4,'MESH'		//Meshes
