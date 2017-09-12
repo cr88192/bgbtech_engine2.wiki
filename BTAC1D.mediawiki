@@ -3,10 +3,14 @@ Basic Design:
 ** Intended to allow for real-time incremental encode.
 * Acceptable Quality/Bitrate
 * Operates mostly by cramming 16 mono samples into 64-bit blocks.
+** Blocks will be independent of preceding or following blocks.
 * This format isn't really meant for general audio storage.
+
 
 Stereo:
 * May be achieved by interleaving left/right blocks.
+* A joint-stereo coding may be considered.
+** Possibly by merging two stereo blocks into a single larger joint-block.
 
 
 64-bit blocks, 16 samples
@@ -59,3 +63,13 @@ In modes 60..62, the sample range is unpacked, and each sample will interpolate 
 * 7=Max
 
 Note that range may only cover part of the space, thus more precision is gained at the expense of a smaller range.
+
+
+Joint Stereo (Possible):
+* Left, Step=58
+** 15:0, Adds 1 bit/sample to center channel.
+** 31:16, 4x Side Samples
+** 45:40, Side Step Size
+** 53:48, Tag (58)
+** 63:54, Side Predictor
+* Right, Encodes Center Channel
