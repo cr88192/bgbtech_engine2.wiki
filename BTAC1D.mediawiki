@@ -1,10 +1,11 @@
 Basic Design:
 * Relatively Cheap/Simple for hardware decode.
 ** Intended to allow for real-time incremental encode.
+** Purpose is mostly because not enough SRAM for a raw PCM buffer.
 * Acceptable Quality/Bitrate
 * Operates mostly by cramming 16 mono samples into 64-bit blocks.
 ** Blocks will be independent of preceding or following blocks.
-* This format isn't really meant for general audio storage.
+* This format isn't really meant for general-purpose audio storage.
 
 
 Stereo:
@@ -12,6 +13,8 @@ Stereo:
 * A joint-stereo coding may be considered.
 ** Possibly by merging two stereo blocks into a single larger joint-block.
 
+
+=== ADPCM Blocks ===
 
 64-bit blocks, 16 samples
 * 47: 0, Samples (16x 3b)
@@ -44,6 +47,10 @@ The encoder is responsible for making sure that the value does not overflow.
 ** The decoder will not saturate the working predictor.
 ** An encoder is not allowed to rely on wraparound behavior.
 
+Samples are packed starting from the low-order bits and moving upwards.
+
+
+=== Range Subdiv Blocks ===
 
 Step Sizes 57-63 will be special cases.
 * 63: 4/3 Absolute samples.
@@ -65,11 +72,14 @@ In modes 60..62, the sample range is unpacked, and each sample will interpolate 
 Note that range may only cover part of the space, thus more precision is gained at the expense of a smaller range.
 
 
+=== Joint-Stereo Blocks (Possible) ===
+
 Joint Stereo (Possible):
 * Left, Step=58
 ** 15:0, Adds 1 bit/sample to center channel.
-** 31:16, 4x Side Samples
-** 45:40, Side Step Size
+** 31:16, Side Samples (4x 4bit)
+** 41:32, Low order center/side predictor bits.
+** 47:42, Side Step Size
 ** 53:48, Tag (58)
 ** 63:54, Side Predictor
 * Right, Encodes Center Channel
